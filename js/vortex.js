@@ -116,14 +116,15 @@ function infoCard(key,title,sub,body,order){
 function strategyHtml(){
   var A=[],B=[];
   A.push(infoCard("how","How the clear works","The idea behind the checklist",
-    '<p>'+hi("TBB","tbb")+' crowd controls the enemies indefinitely. To keep that going she needs a lot of energy feed, which comes from artifacts, sublimations, Core of Origin and the Fox pet. That is why they are on the checklist.</p>'+
+    '<p>'+hi("TBB","tbb")+' is the core of the clear. She crowd controls the enemies indefinitely, and she is pretty much tasked with holding the entire enemy wave CC\u2019d until it dies. To keep that going she needs a lot of energy feed, which comes from artifacts, '+hi("Sublimations","90KSub")+', '+hi("Core of Origin","coreoforiginchest")+' and the '+hi("Fox pet","foxpet")+'.</p>'+
+    '<p>She also needs high <b>CIO</b> and <b>CP</b> (Control Immunity Offset and Control Precision). The higher they are, the more reliably her CC lands, which makes the clear a lot less RNG. That is why so much of the checklist is about energy feed, CIO and CP.</p>'+
     '<p>'+hi("Ignacia","Ignacia")+' and '+hi("AmenRa","AmenRa")+' deal the damage, and Ignacia matters most in the later stages. There the enemies have so much divine power that heroes without a high enough Destiny Transition level deal close to 0 damage. Ignacia bypasses this, so you can clear without any Destiny Transition.</p>'+
     '<p class="vx-lab">Reading the damage graphs</p>'+
-    '<p>Ignacia\u2019s damage shows up as the <b>enemies\u2019</b> damage, not as hers (her damage over time scales off their ATK). Her own number will look tiny, so don\u2019t let the graphs mislead you about how strong she is, especially in Voidstrider and Borderleaper.</p>',-1));
+    '<p>'+hi("Ignacia","Ignacia")+'\u2019s damage shows up as the <b>enemies\u2019</b> damage, not as hers (her damage over time scales off their ATK). Her own number will look tiny, so don\u2019t let the graphs mislead you about how strong she is, especially in Voidstrider and Borderleaper.</p>',-1));
   A.push(infoCard("when","When to do this","Whenever the minimum is covered",
-    '<p>You can clear Vortex as soon as the minimum requirements are covered. In the current routes, these are the most convenient moments to build TBB temporarily:</p>'+
-    '<ul><li><b>At 1\u20132 Trans:</b> after finishing your T3 Glory Challenge, before you swap to GSSW or SQH.</li>'+
-    '<li><b>At 2\u20133 Trans:</b> after finishing your T5 Glory Challenge, before you carry on with GSSW and SQH.</li></ul>',0));
+    '<p>You can clear Vortex as soon as the minimum requirements are covered. In the current routes, these are the most convenient moments to build '+hi("TBB","tbb")+' temporarily:</p>'+
+    '<ul><li><b>At 1\u20132 Trans:</b> after finishing your T3 Glory Challenge, before you swap to '+hi("GSSW","gssw")+' or '+hi("SQH","sqh")+'.</li>'+
+    '<li><b>At 2\u20133 Trans:</b> after finishing your T5 Glory Challenge, before you carry on with '+hi("GSSW","gssw")+' and '+hi("SQH","sqh")+'.</li></ul>',0));
   A.push(infoCard("protection","Protection signets","Which stages need them",
     '<ul><li><b>Stages 3 to 6:</b> no protection signets.</li>'+
     '<li><b>Stage 2:</b> Trans protection on every planet.</li>'+
@@ -142,15 +143,15 @@ function strategyHtml(){
     '<ul><li>These fights can be so long, or have so many effects, that the game cannot load them. If that happens, restart the game.</li>'+
     '<li>Planets with '+hi("Phorcys","Phorcys")+' are not beatable here, so reroll them. Check '+ul()+' for the rest, they all apply here too.</li></ul>',4));
   B.push(infoCard("voidstrider","Voidstrider","The base strategy still works",
-    '<p>The base strategy is still valid and it is generally an easy clear. On top of the '+ul()+' list (so SQH, Geester and the others still need a reroll here), also reroll planets with:</p>'+
+    '<p>The base strategy is still valid and it is generally an easy clear. On top of the '+ul()+' list (so '+hi("SQH","sqh")+', '+hi("Geester","MFG")+' and the others still need a reroll here), also reroll planets with:</p>'+
     '<div class="hcs bad">'+hc("CN Finn","CNfinn","")+hc("IEA","IEA","Can be fine on a very big account or with good RNG")+hc("KAS Norton Haig","KASnortonhaig","Can be fine on a very big account or with good RNG")+hc("GSSW","gssw","")+hc("Melissa (LBRM)","melissa","Negates CC, can be annoying")+'</div>'+
     '<p class="vx-lab">Why Ignacia</p><div class="hcs">'+hc("Ignacia","Ignacia","")+'</div>'+
-    '<p>She is the most accessible damage dealer for this clear, and you do not need a D2 hero. Her P2 puts a damage-over-time effect on enemies, based on the enemy\u2019s ATK. Keep her alive long enough for her basic attack to apply it to every enemy.</p>'+
+    '<p>'+hi("Ignacia","Ignacia")+' is the most accessible damage dealer for this clear, and you do not need a D2 hero. Her P2 puts a damage-over-time effect on enemies, based on the enemy\u2019s ATK. Keep her alive long enough for her basic attack to apply it to every enemy.</p>'+
     '<ul><li>She only needs her P2 unlocked, so 5\u2605 level 100 is enough.</li>'+
     '<li>E5 is the best upgrade: it unlocks Unbending Will, which lowers RNG, especially against heroes that revive.</li>'+
     '<li>Hardest waves: several '+hi("Carries","Carrie")+', because they revive and the effect has to be applied again.</li>'+
     '<li>'+hi("TBB","tbb")+' is still required, and Ignacia takes slot 3 of the lineup.</li></ul>'+
-    '<p class="vx-tip">Strategy found by Jort and tested with minimal requirements by Ezzedin.</p>',5));
+    '',5));
   B.push(infoCard("borderleaper","Borderleaper","Same plan, two waves to aim for",
     '<p>The strategy is the same as for Voidstrider, with '+hi("Ignacia","Ignacia")+' as your damage dealer, so you do not need any Destiny Transition. The '+ul()+' list applies here as well.</p>'+
     '<p>Every planet has the same waves. These are the two to aim for:</p>'+
