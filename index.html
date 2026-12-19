@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Idle Heroes Planner</title>
+<meta name="claude:search" content="A small planning site for the mobile game Idle Heroes, in pink. A menu opens four tools: a Mysterious Sales route calculator where you tick one item per floor and see currency spent and loot totals, a Scratchcard solver that suggests the best tile and line, a Sublimation planner that adds up the essence a list of heroes needs, and a Vortex checklist of the team and setup you need. Light and dark themes, works on phones.">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/vortex.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="#home" aria-label="Idle Heroes Planner, home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 28C6 20.5 3 15.5 3 11.2 3 7.3 6 4.5 9.6 4.5c2.5 0 4.9 1.4 6.4 3.8 1.5-2.4 3.9-3.8 6.4-3.8C26 4.5 29 7.3 29 11.2 29 15.5 26 20.5 16 28z" fill="var(--accent)"/></svg>
+      Idle Heroes Planner
+    </a>
+    <nav aria-label="Main menu">
+      <ul class="menu">
+        <li><a href="#home" data-nav="home">Home</a></li>
+        <li><a href="#mysterious-sales" data-nav="sales">Mysterious Sales</a></li>
+        <li><a href="#scratchcard" data-nav="scratch">Scratchcard</a></li>
+        <li><a href="#sublimation" data-nav="sub">Sublimation</a></li>
+        <li><a href="#vortex" data-nav="vortex">Vortex</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+<section id="view-home" class="wrap" aria-labelledby="home-h">
+  <div class="hero">
+    <h1 id="home-h">Plan your event loot before you spend a single gem</h1>
+    <p>Pick a tool from the menu. Everything updates as you tick, and your choices stay on this device.</p>
+  </div>
+  <div class="tiles">
+    <a class="tile" href="#mysterious-sales">
+      <div class="dots" aria-hidden="true"><i style="background:var(--void)"></i><i style="background:var(--origin)"></i><i style="background:var(--trans)"></i></div>
+      <h2>Mysterious Sales planner</h2>
+      <p>Tick one item per floor and see the currency spent, the Origin, Void and Transition picks, and how many sublimation tiers you get.</p>
+      <span class="go">Open the planner &rarr;</span>
+    </a>
+    <a class="tile" href="#scratchcard">
+      <div class="dots" aria-hidden="true"><i style="background:var(--gold)"></i><i style="background:var(--trans)"></i><i style="background:var(--ink)"></i></div>
+      <h2>Scratchcard solver</h2>
+      <p>Enter the numbers you have revealed. It shows which tile to scratch next and which line to take, from the exact odds.</p>
+      <span class="go">Open the solver &rarr;</span>
+    </a>
+    <a class="tile" href="#sublimation">
+      <div class="dots" aria-hidden="true"><i style="background:var(--void)"></i><i style="background:var(--origin)"></i><i style="background:var(--trans)"></i><i style="background:var(--gold)"></i></div>
+      <h2>Sublimation planner</h2>
+      <p>Add the heroes you want to build, set their Active, P1, P2 and P3 tiers, and see the essence the whole list needs.</p>
+      <span class="go">Open the planner &rarr;</span>
+    </a>
+    <a class="tile" href="#vortex">
+      <div class="dots" aria-hidden="true"><i style="background:var(--lv0)"></i><i style="background:var(--lv1)"></i><i style="background:var(--lv2)"></i></div>
+      <h2>Vortex</h2>
+      <p>The Void Vortex team and setup you need. Mark each requirement as No, Minimum or Best and see what is still missing.</p>
+      <span class="go">Open the checklist &rarr;</span>
+    </a>
+    <div class="tile soon">
+      <h2>More tools later</h2>
+      <p>Event budgets and the rest of the Vortex guide (strategy and rerolls) are next in line.</p>
+    </div>
+  </div>
+  <section class="card ud" id="ud-box" aria-labelledby="ud-h">
+    <h2 id="ud-h">Your data</h2>
+    <p>Your selections are saved on this device, in one place that is separate from the site's code, so updates to the site never change them. Only you change them. The local file and the web page keep separate copies, so use Copy and Restore to move them across or keep a backup.</p>
+    <div class="chips"><button type="button" class="chip" id="ud-copy">Copy my selections</button><button type="button" class="chip" id="ud-restore">Restore</button></div>
+    <label class="sr" for="ud-text">Saved selections</label>
+    <textarea id="ud-text" rows="6" hidden spellcheck="false" aria-label="Saved selections"></textarea>
+    <p class="ud-msg" id="ud-msg" role="status"></p>
+  </section>
+</section>
+
+<section id="view-sales" class="wrap" aria-labelledby="sales-h" hidden>
+  <h1 id="sales-h" style="font-size:clamp(26px,5vw,36px);font-weight:800">Mysterious Sales planner</h1>
+  <p class="lead">Pick one item on each floor. Each floor unlocks the next, and choices are final in the game, so plan the whole route here first.</p>
+
+  <div class="sales-grid">
+    <div>
+      <div class="card">
+        <h2>Quick routes</h2>
+        <div class="chips" role="group" aria-label="Quick routes">
+          <button type="button" class="chip" data-preset="20">20 currency</button>
+          <button type="button" class="chip" data-preset="50">50 currency</button>
+          <button type="button" class="chip" data-preset="70">70 currency</button>
+          <button type="button" class="chip ghost" data-preset="clear">Clear all</button>
+        </div>
+        <p style="margin:10px 0 0;color:var(--muted);font-size:14px">A quick route sets your budget and ticks the golden half-price item on each floor until the currency runs out. Floor 12 has no discount, so it takes Origin. Tick or untick any box afterwards.</p>
+      </div>
+
+      <ol class="floors" id="floors" aria-label="Floors 1 to 12"></ol>
+
+            <div class="card ex locked" id="ex">
+        <h2>Exchange Store <span class="tag" id="ex-state">opens after floor 6</span></h2>
+        <div class="exrow"><div>Glorious Relic &times;40<small>1 currency each</small></div><div class="step"><button type="button" data-ex="relic" data-d="-1" aria-label="Fewer relic buys">&minus;</button><output id="ex-relic">0</output><button type="button" data-ex="relic" data-d="1" aria-label="More relic buys">+</button></div></div>
+        <div class="exrow"><div>Gems &times;4,000<small>1 currency each</small></div><div class="step"><button type="button" data-ex="gems" data-d="-1" aria-label="Fewer gem buys">&minus;</button><output id="ex-gems">0</output><button type="button" data-ex="gems" data-d="1" aria-label="More gem buys">+</button></div></div>
+        <div class="exrow"><div>CSG &times;200<small>1 currency each</small></div><div class="step"><button type="button" data-ex="csg" data-d="-1" aria-label="Fewer CSG buys">&minus;</button><output id="ex-csg">0</output><button type="button" data-ex="csg" data-d="1" aria-label="More CSG buys">+</button></div></div>
+        <p id="ex-note" style="margin:8px 0 0;color:var(--muted);font-size:13px">The limit is 5 per item. It isn't confirmed whether that is per item or in total.</p>
+      </div>
+
+      <details class="card set">
+        <summary>This event's half-price floors</summary>
+        <p style="color:var(--muted);font-size:14px;margin:8px 0 0">The half-price items change between events. Set each floor to match the shop you see in game.</p>
+        <div class="sched" id="sched"></div>
+      </details>
+    </div>
+
+        <aside class="card summary" aria-label="Route totals">
+      <h2>Your route</h2>
+      <div class="big"><b id="s-spent">0</b><span class="left" id="s-left">of 50 left</span></div>
+      <div class="bar" id="s-bar"><span style="width:0"></span></div>
+      <div class="bud"><label for="budget">Event currency</label><input id="budget" type="number" inputmode="numeric" min="0" max="999" step="1" value="50"></div>
+      <dl class="stats" id="stats" aria-live="polite">
+        <div><dt>Floors cleared</dt><dd id="s-floors">0 / 12</dd></div>
+        <div><dt>Saved by half price</dt><dd id="s-saved">0</dd></div>
+        <div id="s-exrow" hidden><dt>Exchange Store</dt><dd id="s-ex"></dd></div>
+        <div id="s-gift" hidden><dt>Surprise Gift</dt><dd>Unlocked</dd></div>
+      </dl>
+      <p style="margin:12px 0 0;color:var(--muted);font-size:13px">One Origin pick is a 90k sublimation chest, which is 90k essence or 2 tiers of 45k. Only the number of picks is counted for the other items, not their amounts.</p>
+    </aside>
+  </div>
+  <div class="dock" id="dock" aria-hidden="true"><span id="d-spent">0 / 50</span><span id="d-origin">Origin 0 &middot; 0 tiers</span></div>
+</section>
+
+<section id="view-scratch" class="wrap" aria-labelledby="sc-h" hidden>
+  <h1 id="sc-h" style="font-size:clamp(26px,5vw,36px);font-weight:800">Celebration Scratchcard solver</h1>
+  <p class="lead">Tap the tile your ticket already shows, then tap its number. After each scratch, enter the new number. The solver checks every way the hidden numbers could be arranged and tells you the best next tile, or when to stop and take a line.</p>
+  <div class="sc-grid">
+    <div class="card sc-board-card">
+      <div class="board" id="sc-board" role="group" aria-label="Scratchcard board"></div>
+      <div class="pad" id="sc-pad" role="group" aria-label="Number pad"></div>
+      <div class="sc-tools">
+        <label class="chk" for="sc-free"><input type="checkbox" id="sc-free" checked> Ticket shows 1 tile for free</label>
+        <button type="button" class="chip ghost" id="sc-reset">Reset ticket</button>
+      </div>
+      <ul class="legend" aria-label="Legend">
+        <li><i style="background:var(--ink)"></i>Revealed</li>
+        <li><i style="background:color-mix(in srgb,var(--trans) 50%,var(--surface));border-color:var(--trans)"></i>Best tile to scratch</li>
+        <li><i style="border:2px dashed var(--origin)"></i>Entering a number</li>
+        <li><i style="border-radius:4px;border-color:var(--gold)"></i>Best line</li>
+      </ul>
+    </div>
+    <aside class="card sc-advice" aria-live="polite" aria-label="Best move">
+      <h2>Best move</h2>
+      <p class="adv" id="sc-adv"></p>
+      <dl class="stats">
+        <div><dt>Scratches left</dt><dd id="sc-left">0</dd></div>
+        <div><dt>Take the best line now</dt><dd id="sc-stop">0</dd></div>
+        <div><dt>Scratch the best tile</dt><dd id="sc-scr">0</dd></div>
+      </dl>
+      <h3 style="font-size:16px;margin-top:16px" id="sc-oh">Outcomes</h3>
+      <ul class="outs" id="sc-outs"></ul>
+      <p style="margin:8px 0 0;color:var(--muted);font-size:13px">Tap any line box to see its outcomes. Numbers are expected rewards in Colored Flags (or cans).</p>
+      <details style="margin-top:14px">
+        <summary style="cursor:pointer;font:700 16px var(--display)">Payout per line sum</summary>
+        <p style="color:var(--muted);font-size:13px;margin:8px 0 0">These are the Dec 2026 rewards. Edit them if the next run pays differently.</p>
+        <div class="payg" id="sc-pay"></div>
+      </details>
+    </aside>
+  </div>
+  <div class="dock" id="sc-dock" aria-hidden="true"><span id="sd-a"></span><span id="sd-e"></span></div>
+</section>
+
+<section id="view-sub" class="wrap" aria-labelledby="sb-h" hidden>
+  <h1 id="sb-h" style="font-size:clamp(26px,5vw,36px);font-weight:800">Sublimation planner</h1>
+  <p class="lead">Add heroes, set the tiers you want on each (Active, P1, P2, P3, from 0 to 4), and see the essence the whole list needs. One tier is 45k essence on a passive. The shortcut chips use the Discord guide's builds.</p>
+  <div class="sb-grid">
+    <div>
+      <div class="card">
+        <h2>Add a hero</h2>
+        <div class="pk-bar">
+          <input id="sb-q" type="text" role="combobox" aria-expanded="true" aria-controls="sb-pick" aria-autocomplete="list" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" placeholder="Search: LO, Aspen, Elena, Lord, Fear" aria-label="Search heroes by name or short code">
+          <button type="button" class="chip" id="sb-toggle" aria-controls="sb-pickwrap" aria-expanded="true">Minimize</button>
+        </div>
+        <p class="pk-hint" id="sb-hint">Type a few letters of a short code, first name or any word of the name. Arrow keys move, Enter adds.</p>
+        <div id="sb-pickwrap"><div id="sb-pick" role="listbox" aria-label="Heroes you can add"></div></div>
+        <div class="addrow">
+          <label class="sr" for="sb-custom">Other hero name</label><input id="sb-custom" type="text" maxlength="40" placeholder="Or type any other hero">
+          <button type="button" class="chip" id="sb-add-c">Add</button>
+        </div>
+      </div>
+      <ul class="sb-list" id="sb-list" aria-label="Heroes to sublimate"></ul>
+      <p id="sb-empty" style="color:var(--muted);margin:16px 4px" hidden>No heroes yet. Add one above.</p>
+    </div>
+    <aside class="card sb-side" aria-live="polite" aria-label="Totals">
+      <h2>What the list needs</h2>
+      <dl class="stats" id="sb-need"></dl>
+      <h3 style="font-size:16px;margin-top:16px">Essence you have</h3>
+      <p style="margin:4px 0 0;color:var(--muted);font-size:13px">Type the K shown in game (199 for 199K). Fill in your own essence pool.</p>
+      <div class="hv" id="sb-have"></div>
+      <h3 style="font-size:16px;margin-top:16px">What is missing</h3>
+      <dl class="stats" id="sb-gap"></dl>
+      <p id="sb-picks" style="margin:12px 0 0;font-weight:700"></p>
+      <details style="margin-top:12px">
+        <summary style="cursor:pointer;font:700 16px var(--display)">Copy as text</summary>
+        <pre class="btxt" id="sb-text"></pre>
+        <button type="button" class="chip" id="sb-copy" style="margin-top:8px">Copy</button> <span id="sb-copied" style="color:var(--muted);font-size:13px"></span>
+      </details>
+    </aside>
+  </div>
+  <div class="dock" id="sb-dock" aria-hidden="true"><span id="sbd-a"></span><span id="sbd-b"></span></div>
+</section>
+
+<section id="view-vortex" class="wrap" aria-labelledby="vx-h1" hidden>
+  <h1 id="vx-h1" style="font-size:clamp(26px,5vw,36px);font-weight:800">Vortex</h1>
+  <h2 style="font:700 19px var(--display);margin:10px 0 0">1. What do you need?</h2>
+  <p class="lead">The minimal requirements and the setup. For each item pick No, Minimum or Best. Best also covers the improvements that lower the RNG.</p>
+  <div id="vx-root"></div>
+</section>
+</main>
+<footer class="wrap" style="color:var(--muted);font-size:13px;padding:24px 16px 40px">Fan-made tool. Not affiliated with or endorsed by the makers of Idle Heroes.</footer>
+
+<script src="js/store.js"></script>
+<script src="js/vortex.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
