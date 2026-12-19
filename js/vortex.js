@@ -18,19 +18,19 @@ var HEROES=[
    it("tbb-stone","Stone",null,"CCA Stone (as tested)",{opt:true}),
    it("tbb-b","Rank",null,"B- or better, with CP and/or CIO",{opt:true})]},
  {id:"x",n:"Flex hero",s:"X",slot:"Slot 3",ic:"Ignacia",art:"fearlessarmor",note:"Any E3+ hero",items:[
-   it("x-hero","Hero","Any E3+ hero","5\u2605 Ignacia (needed for Voidstrider)"),
-   it("x-art","Artifact","Fearless Armor or Demonbell",null,{ic:"fearlessarmor"})]},
+   it("x-hero","Hero","Any E3+ hero. If Voidstrider or Borderleaper, Ignacia is needed."),
+   it("x-art","Artifact","Fearless Armor or Glittery Demonbell",null,{ic:"fearlessarmor"})]},
  {id:"oberon",n:"Oberon",slot:"Support",ic:"Oberon",art:"Demonbell",note:"CC and energy feed through his basics",items:[
    it("ob-lvl","Level","180\u2013200 (speed order)"),
    it("ob-e","Awakening","E3","E5 (Unbending Will)"),
    it("ob-en","Enables","114"),
    it("ob-art","Artifact","Glittery Demonbell","Radiant or Splendid Demonbell",{ic:"Demonbell"}),
-   it("ob-v2","Version",null,"v2 (more twins from basic attacks, more energy feed)",{opt:true})]},
+   it("ob-v2","Void Imprint level",null,"v2 (more twins from basic attacks, more energy feed)",{opt:true})]},
  {id:"amenra",n:"AmenRa",slot:"Support",ic:"AmenRa",art:"Demonbell",note:"Healing curse",items:[
    it("am-e","Awakening","E3","E5 (Unbending Will)"),
    it("am-en","Enables","114"),
    it("am-art","Artifact","Glittery Demonbell","Radiant or Splendid Demonbell",{ic:"Demonbell"}),
-   it("am-v3","Version",null,"v3 (more healing curse)",{opt:true})]},
+   it("am-v3","Void Imprint level",null,"v3 (more healing curse)",{opt:true})]},
  {id:"holmes",n:"Holmes Young",slot:"Support",ic:"HolmesYoung",art:"IllusiveMirror",note:"Extra CC",items:[
    it("hy-lvl","Level","100 (speed order)"),
    it("hy-e","Awakening","E3","E5 (Unbending Will)"),
