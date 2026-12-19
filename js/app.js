@@ -252,11 +252,13 @@ function score(x,toks){
   }
   return tot;
 }
+/* One list, most-mentioned first: the number of builds the guide lists for a hero (ties keep guide order). */
+var ORD=HEROES.map(function(x,n){return {x:x,n:n}}).sort(function(a,b){return b.x.c.length-a.x.c.length||a.n-b.n}).map(function(r){return r.x});
 function pkResults(q){
   var toks=norm(q).split(/[^a-z0-9]+/).filter(Boolean);
   if(!toks.length)return null;
   var out=[];
-  HEROES.forEach(function(x,n){var s=score(x,toks);if(s!==null)out.push({x:x,s:s,n:n})});
+  ORD.forEach(function(x,n){var s=score(x,toks);if(s!==null)out.push({x:x,s:s,n:n})});
   out.sort(function(a,b){return a.s-b.s||a.n-b.n});
   return out.map(function(r){return r.x});
 }
@@ -273,8 +275,7 @@ function buildPick(){
   function card(x){return '<button type="button" role="option" class="pcard" id="pk-'+x.id+'" aria-selected="false" data-add="'+x.id+'"'+(used[x.id]?" disabled":"")+'>'+icon(x)+'<span>'+esc(x.n)+' ('+x.s+')'+(used[x.id]?' <em>added</em>':'')+'</span></button>'}
   var html;
   if(res===null){
-    var a=HEROES.filter(function(x){return x.c.length}).map(card).join(""),b=HEROES.filter(function(x){return !x.c.length}).map(card).join("");
-    html='<p class="pg-h">With builds in the guide</p><div class="pgrid">'+a+'</div><p class="pg-h">No guide build yet</p><div class="pgrid">'+b+'</div>';
+    html='<p class="pg-h">Most mentioned in the guide first</p><div class="pgrid">'+ORD.map(card).join("")+'</div>';
   }else if(!res.length){
     html='<p class="pk-none">No hero matches \u201c'+esc(q.trim())+'\u201d. You can add any other hero by name below.</p>';
   }else{
