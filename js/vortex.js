@@ -108,6 +108,7 @@ function hc(n,ic,note,cls){
     '<span class="hc-t">'+esc(n)+(note?'<small>'+esc(note)+'</small>':'')+'</span></span>';
 }
 function hi(n,ic){return '<span class="hi">'+img(ic,"hi-i",22)+'<b>'+esc(n)+'</b></span>'}
+function ul(){return '<button type="button" class="vx-link" data-go="unbeatable">Unbeatable teams</button>'}
 function infoCard(key,title,sub,body,order){
   return '<details class="card vx-card vx-inf" id="vx-'+key+'" data-k="'+key+'" style="order:'+order+'"'+(OPEN[key]?" open":"")+'><summary class="vx-hd"><div class="vx-t"><h3>'+title+'</h3>'+(sub?'<p>'+sub+'</p>':'')+
     '</div><span class="vx-chev" aria-hidden="true"></span></summary><div class="vx-body">'+body+'</div></details>';
@@ -124,8 +125,8 @@ function strategyHtml(){
     '<li><b>Stage 1:</b> Trans protection on every planet. Spend any leftover signets on Fortress, Dark, Forest and Abyss protection.</li></ul>'+
     '<p class="vx-tip">Planets that are not worth the fight get rerolled instead. See the unbeatable teams below.</p>',1));
   A.push(infoCard("unbeatable","Unbeatable teams","Reroll these planets",
-    '<p class="vx-lab">Always reroll</p><div class="hcs bad">'+
-      hc("CSG Aggie","CSGAggie","")+hc("SQH","sqh","")+hc("Geester","MFG","")+hc("Aida","aida","A single Aida in Dominator is fine")+hc("Phorcys","Phorcys","In Overseer and Prancer")+hc("Mihm","Mihm","")+hc("2\u00d7 Azrael","Azrael","")+'</div>'+
+    '<p>This list applies to <b>every</b> planet, Overseer, Prancer, Voidstrider and Borderleaper alike. The stage sections only add their own extra cases on top of it, so always check both.</p><p class="vx-lab">Always reroll</p><div class="hcs bad">'+
+      hc("CSGaggie","CSGAggie","Chaosbound Spirit Gaggie")+hc("SQH","sqh","")+hc("Geester","MFG","")+hc("Aida","aida","A single Aida in Dominator is fine")+hc("Phorcys","Phorcys","In Overseer and Prancer")+hc("Mihm","Mihm","")+hc("2\u00d7 Azrael","Azrael","")+'</div>'+
     '<p class="vx-lab">Try a couple of times first</p><div class="hcs try">'+
       hc("Azrael","Azrael","Single")+hc("Sherlock","Sherlock","")+hc("3\u00d7 Carrie","Carrie","")+'</div>'+
     '<p class="vx-tip">The second group is high RNG and depends on your setup. Fight it a few times to see how it goes before you reroll.</p>',2));
@@ -134,9 +135,9 @@ function strategyHtml(){
     '<li>'+hi("Gloria","Gloria")+' waves: try both Mark Purify and Control Removal. Mark Purify should work better, but both can win.</li></ul>',3));
   B.push(infoCard("prancer","Overseer and Prancer","Loading problems",
     '<ul><li>These fights can be so long, or have so many effects, that the game cannot load them. If that happens, restart the game.</li>'+
-    '<li>Planets with '+hi("Phorcys","Phorcys")+' are not beatable here, so reroll them.</li></ul>',4));
+    '<li>Planets with '+hi("Phorcys","Phorcys")+' are not beatable here, so reroll them. Check '+ul()+' for the rest, they all apply here too.</li></ul>',4));
   B.push(infoCard("voidstrider","Voidstrider","The base strategy still works",
-    '<p>The base strategy is still valid and it is generally an easy clear. Reroll planets with:</p>'+
+    '<p>The base strategy is still valid and it is generally an easy clear. On top of the '+ul()+' list (so SQH, Geester and the others still need a reroll here), also reroll planets with:</p>'+
     '<div class="hcs bad">'+hc("CN Finn","CNfinn","")+hc("IEA","IEA","Can be fine on a very big account or with good RNG")+hc("KAS Norton Haig","KASnortonhaig","Can be fine on a very big account or with good RNG")+hc("GSSW","gssw","")+hc("Melissa (LBRM)","melissa","Negates CC, can be annoying")+'</div>'+
     '<p class="vx-lab">Minimum clear with Ignacia</p><div class="hcs">'+hc("Ignacia","Ignacia","")+'</div>'+
     '<p>You can clear Voidstrider without a D2 hero. Her P2 puts a damage-over-time effect on enemies, based on the enemy\u2019s ATK. Keep her alive long enough for her basic attack to apply it to every enemy.</p>'+
@@ -146,7 +147,7 @@ function strategyHtml(){
     '<li>'+hi("TBB","tbb")+' is still required. '+hi("Ignacia","Ignacia")+' takes the place of one of your other heroes.</li></ul>'+
     '<p class="vx-tip">Strategy found by Jort and tested with minimal requirements by Ezzedin.</p>',5));
   B.push(infoCard("borderleaper","Borderleaper","Same plan, two waves to aim for",
-    '<p>The strategy is the same as for Voidstrider ('+hi("Ignacia","Ignacia")+', or a DT hero). The current DT requirement is untested.</p>'+
+    '<p>The strategy is the same as for Voidstrider ('+hi("Ignacia","Ignacia")+', or a DT hero). The current DT requirement is untested. The '+ul()+' list applies here as well.</p>'+
     '<p>Every planet has the same waves. These are the two to aim for:</p>'+
     '<p class="vx-lab">Wave 1</p><div class="hcs">'+hc("Carrie","Carrie","")+hc("Carrie","Carrie","")+hc("Vulcan","vulcan","")+hc("Luna","Luna","")+hc("Garuda","garuda","")+hc("Betty","Betty","")+'</div>'+
     '<p class="vx-lab">Wave 2</p><div class="hcs">'+hc("DTV","dtv","")+hc("DGN","dgn","")+hc("RFW","rfw","")+hc("Holmes Young","HolmesYoung","")+hc("Gloria","Gloria","")+hc("Yorhm Tum","Yorhmtum","")+'</div>',6));
