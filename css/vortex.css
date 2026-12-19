@@ -114,11 +114,9 @@ details[open]>.vx-hd .vx-chev{transform:rotate(-135deg);margin-bottom:-3px}
 .intro ol{margin:0 0 10px;padding-left:22px;max-width:78ch}
 .intro li{margin:0 0 5px}
 .intro-note{color:var(--muted);font-size:14px}
-/* home contact card */
-.contact{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:18px 0 0}
-.ct-i{width:44px;height:44px;border-radius:12px;flex:none}
-.ct-t{flex:1 1 220px}
-.ct-t h2{font:800 18px var(--display);margin:0}
-.ct-t p{margin:2px 0 0;color:var(--muted)}
-.ct-n{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface)}
-.ct-n img{border-radius:6px}
+/* home: made-by line and Discord name */
+.hero p.made{font:700 14px var(--body);letter-spacing:.04em;text-transform:uppercase;color:var(--accent);margin:8px 0 0}
+.hero p.made+p{margin-top:10px}
+.tile .dc{display:flex;align-items:center;gap:8px;margin:14px 0 0;color:var(--ink)}
+.tile .dc img{width:22px;height:22px;border-radius:6px;display:block;flex:none}
+.tile .dc b{font-weight:700;line-height:1}
