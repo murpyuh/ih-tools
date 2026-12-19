@@ -570,3 +570,14 @@ function start(d){
 }
 if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data||{});
 })();
+
+/* in-page jump links (the site uses the URL hash for pages, so these scroll instead) */
+(function(){
+document.addEventListener("click",function(e){
+  var b=e.target.closest&&e.target.closest("[data-scroll]");if(!b)return;
+  var t=document.getElementById(b.dataset.scroll);if(!t)return;
+  var d=t.closest("details");if(d)d.open=true;
+  if(t.tagName==="DETAILS")t.open=true;
+  t.scrollIntoView({behavior:"smooth",block:"center"});
+});
+})();

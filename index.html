@@ -35,7 +35,7 @@
 
 <section id="view-home" class="wrap" aria-labelledby="home-h">
   <div class="hero">
-    <h1 id="home-h">Plan your event loot before you spend a single gem</h1>
+    <h1 id="home-h">Tools for your Idle Heroes planning</h1>
     <p>Pick a tool from the menu. Everything updates as you tick, and your choices stay on this device.</p>
   </div>
   <div class="tiles">
@@ -65,9 +65,13 @@
     </a>
     <div class="tile soon">
       <h2>More tools later</h2>
-      <p>Event budgets are next in line.</p>
+      <p>Feel free to give me suggestions on a tool you'd want.</p>
     </div>
   </div>
+  <section class="card contact" aria-labelledby="ct-h">
+    <div class="ct-t"><h2 id="ct-h">Made by me</h2><p>You're free to message me with any suggestions.</p></div>
+    <span class="ct-n"><img src="Icons/discord.webp" alt="Discord" width="22" height="22"><b>murpxd</b></span>
+  </section>
   <section class="card ud" id="ud-box" aria-labelledby="ud-h">
     <h2 id="ud-h">Your selections</h2>
     <p>Everything you tick on this site is saved on this device, so it will still be here next time you visit. Site updates never touch it. Want to move to another device, or just keep a backup? Copy your selections and paste them back in with Restore.</p>
@@ -80,7 +84,11 @@
 
 <section id="view-sales" class="wrap" aria-labelledby="sales-h" hidden>
   <h1 id="sales-h" style="font-size:clamp(26px,5vw,36px);font-weight:800">Mysterious Sales planner</h1>
-  <p class="lead">Pick one item on each floor. Each floor unlocks the next, and choices are final in the game, so plan the whole route here first.</p>
+  <section class="intro" aria-labelledby="sales-i">
+    <h2 id="sales-i">Plan your route before you play it</h2>
+    <p>This is a simulator that lets you prepare your Mysterious Sales path before doing it in game, because you can't refund your choices. Pick one item on each floor and see what it costs and what you end up with.</p>
+    <p>Discounts different in this event? <button type="button" class="vx-link" data-scroll="sales-sched">Change the half-price floors here</button>.</p>
+  </section>
 
   <div class="sales-grid">
     <div>
@@ -105,7 +113,7 @@
         <p id="ex-note" style="margin:8px 0 0;color:var(--muted);font-size:13px">The limit is 5 per item. It isn't confirmed whether that is per item or in total.</p>
       </div>
 
-      <details class="card set">
+      <details class="card set" id="sales-sched">
         <summary>This event's half-price floors</summary>
         <p style="color:var(--muted);font-size:14px;margin:8px 0 0">The half-price items change between events. Set each floor to match the shop you see in game.</p>
         <div class="sched" id="sched"></div>
@@ -131,7 +139,19 @@
 
 <section id="view-scratch" class="wrap" aria-labelledby="sc-h" hidden>
   <h1 id="sc-h" style="font-size:clamp(26px,5vw,36px);font-weight:800">Celebration Scratchcard solver</h1>
-  <p class="lead">Tap the tile your ticket already shows, then tap its number. After each scratch, enter the new number. The solver checks every way the hidden numbers could be arranged and tells you the best next tile, or when to stop and take a line.</p>
+  <section class="intro" aria-labelledby="sc-i">
+    <h2 id="sc-i">What is the Scratchcard event?</h2>
+    <p>Your ticket is a 3&times;3 board of hidden numbers. You can scratch a limited number of tiles, then pick one of the 8 lines (3 rows, 3 columns and 2 diagonals). The sum of that line decides your reward.</p>
+    <p>This tool calculates the odds of every outcome and tells you which tile to reveal and which line to select for the best expected reward, so you are not guessing.</p>
+    <h3>How to use it</h3>
+    <ol>
+      <li>Tap a tile that your ticket already shows, then tap its number on the pad.</li>
+      <li>Check <b>Best move</b>. The highlighted tile is the one to scratch next in game.</li>
+      <li>Scratch that tile in game, then enter the number it showed in the same way.</li>
+      <li>Repeat until the tool says to stop, then pick the line it recommends.</li>
+    </ol>
+    <p class="intro-note">If your ticket starts with one free tile, keep the "Ticket shows 1 tile for free" box ticked.</p>
+  </section>
   <div class="sc-grid">
     <div class="card sc-board-card">
       <div class="board" id="sc-board" role="group" aria-label="Scratchcard board"></div>
@@ -170,7 +190,11 @@
 
 <section id="view-sub" class="wrap" aria-labelledby="sb-h" hidden>
   <h1 id="sb-h" style="font-size:clamp(26px,5vw,36px);font-weight:800">Sublimation planner</h1>
-  <p class="lead">Add heroes, set the tiers you want on each (Active, P1, P2, P3, from 0 to 4), and see the essence the whole list needs. One tier is 45k essence on a passive. The shortcut chips use the Discord guide's builds.</p>
+  <section class="intro" aria-labelledby="sb-i">
+    <h2 id="sb-i">Start with your essence</h2>
+    <p>Enter the essence you have first, in the "Essence you have" boxes (the K shown in game), and then add your heroes. That way the planner can show right away what is missing and how many Origin picks or glory chests would cover it. <button type="button" class="vx-link" data-scroll="sb-have">Jump to Essence you have</button></p>
+    <p>For each hero, set the tiers you want on Active, P1, P2 and P3 (0 to 4). One tier is 45k essence on a passive. The shortcut chips use the Discord guide's builds.</p>
+  </section>
   <div class="sb-grid">
     <div>
       <div class="card">
@@ -210,7 +234,7 @@
 
 <section id="view-vortex" class="wrap" aria-labelledby="vx-h1" hidden>
   <h1 id="vx-h1" style="font-size:clamp(26px,5vw,36px);font-weight:800">Vortex</h1>
-  <section class="card vx-intro" aria-labelledby="vx-about">
+  <section class="intro vx-intro" aria-labelledby="vx-about">
     <h2 id="vx-about">About this checklist</h2>
     <p>This is a checklist and guide for the TBB Vortex clear. The information is not mine. It is based on the #vortex guide from the Idle Heroes Discussion Discord.</p>
     <p>This guide will focus on the Ignacia comp since it's the most accessible damage dealer for the clear, especially in Voidstrider and Borderleaper.</p>

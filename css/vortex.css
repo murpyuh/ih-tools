@@ -103,3 +103,22 @@ details[open]>.vx-hd .vx-chev{transform:rotate(-135deg);margin-bottom:-3px}
 .hi{display:inline-flex;align-items:center;gap:5px;vertical-align:middle;white-space:nowrap}
 .hi-i{width:22px;height:22px;border-radius:6px;object-fit:cover}
 .hi b{font-weight:700}
+
+/* highlighted intro box on every tool page */
+.intro{position:relative;margin:14px 0 22px;padding:18px 20px 18px 24px;border-radius:16px;border:1.5px solid color-mix(in srgb,var(--accent) 35%,var(--line));background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 13%,var(--surface)),color-mix(in srgb,var(--accent) 4%,var(--surface)));overflow:hidden}
+.intro::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--accent)}
+.intro h2{font:800 20px var(--display);margin:0 0 8px}
+.intro h3{font:800 15px var(--display);margin:14px 0 6px}
+.intro p{margin:0 0 10px;max-width:78ch}
+.intro>:last-child{margin-bottom:0}
+.intro ol{margin:0 0 10px;padding-left:22px;max-width:78ch}
+.intro li{margin:0 0 5px}
+.intro-note{color:var(--muted);font-size:14px}
+/* home contact card */
+.contact{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:18px 0 0}
+.ct-i{width:44px;height:44px;border-radius:12px;flex:none}
+.ct-t{flex:1 1 220px}
+.ct-t h2{font:800 18px var(--display);margin:0}
+.ct-t p{margin:2px 0 0;color:var(--muted)}
+.ct-n{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface)}
+.ct-n img{border-radius:6px}
