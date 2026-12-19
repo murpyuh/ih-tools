@@ -17,8 +17,8 @@ var HEROES=[
    it("tbb-imp","Imprints","CI imprint","CI, CD and Precision imprints (as tested)"),
    it("tbb-stone","Stone",null,"CCA Stone (as tested)",{opt:true}),
    it("tbb-b","Rank",null,"B- or better, with CP and/or CIO",{opt:true})]},
- {id:"x",n:"Flex hero",s:"X",slot:"Slot 3",ic:"Ignacia",art:"fearlessarmor",note:"Any E3+ hero",items:[
-   it("x-hero","Hero","Any E3+ hero. If Voidstrider or Borderleaper, Ignacia is needed."),
+ {id:"x",n:"Ignacia",slot:"Slot 3",ic:"Ignacia",art:"fearlessarmor",note:"Damage dealer",items:[
+   it("x-hero","Hero","5\u2605, level 100","E5 (Unbending Will)"),
    it("x-art","Artifact","Fearless Armor or Glittery Demonbell",null,{ic:"fearlessarmor"})]},
  {id:"oberon",n:"Oberon",slot:"Support",ic:"Oberon",art:"Demonbell",note:"CC and energy feed through his basics",items:[
    it("ob-lvl","Level","180\u2013200 (speed order)"),
@@ -139,15 +139,15 @@ function strategyHtml(){
   B.push(infoCard("voidstrider","Voidstrider","The base strategy still works",
     '<p>The base strategy is still valid and it is generally an easy clear. On top of the '+ul()+' list (so SQH, Geester and the others still need a reroll here), also reroll planets with:</p>'+
     '<div class="hcs bad">'+hc("CN Finn","CNfinn","")+hc("IEA","IEA","Can be fine on a very big account or with good RNG")+hc("KAS Norton Haig","KASnortonhaig","Can be fine on a very big account or with good RNG")+hc("GSSW","gssw","")+hc("Melissa (LBRM)","melissa","Negates CC, can be annoying")+'</div>'+
-    '<p class="vx-lab">Minimum clear with Ignacia</p><div class="hcs">'+hc("Ignacia","Ignacia","")+'</div>'+
-    '<p>You can clear Voidstrider without a D2 hero. Her P2 puts a damage-over-time effect on enemies, based on the enemy\u2019s ATK. Keep her alive long enough for her basic attack to apply it to every enemy.</p>'+
-    '<ul><li>She only needs her P2 unlocked. 5\u2605 level 100 is enough.</li>'+
-    '<li>E5 unlocks Unbending Will, which lowers RNG, especially against heroes that revive.</li>'+
+    '<p class="vx-lab">Why Ignacia</p><div class="hcs">'+hc("Ignacia","Ignacia","")+'</div>'+
+    '<p>She is the most accessible damage dealer for this clear, and you do not need a D2 hero. Her P2 puts a damage-over-time effect on enemies, based on the enemy\u2019s ATK. Keep her alive long enough for her basic attack to apply it to every enemy.</p>'+
+    '<ul><li>She only needs her P2 unlocked, so 5\u2605 level 100 is enough.</li>'+
+    '<li>E5 is the best upgrade: it unlocks Unbending Will, which lowers RNG, especially against heroes that revive.</li>'+
     '<li>Hardest waves: several '+hi("Carries","Carrie")+', because they revive and the effect has to be applied again.</li>'+
-    '<li>'+hi("TBB","tbb")+' is still required. '+hi("Ignacia","Ignacia")+' takes the place of one of your other heroes.</li></ul>'+
+    '<li>'+hi("TBB","tbb")+' is still required, and Ignacia takes slot 3 of the lineup.</li></ul>'+
     '<p class="vx-tip">Strategy found by Jort and tested with minimal requirements by Ezzedin.</p>',5));
   B.push(infoCard("borderleaper","Borderleaper","Same plan, two waves to aim for",
-    '<p>The strategy is the same as for Voidstrider ('+hi("Ignacia","Ignacia")+', or a DT hero). The current DT requirement is untested. The '+ul()+' list applies here as well.</p>'+
+    '<p>The strategy is the same as for Voidstrider, with '+hi("Ignacia","Ignacia")+' as your damage dealer. The current DT requirement is untested. The '+ul()+' list applies here as well.</p>'+
     '<p>Every planet has the same waves. These are the two to aim for:</p>'+
     '<p class="vx-lab">Wave 1</p><div class="hcs">'+hc("Carrie","Carrie","")+hc("Carrie","Carrie","")+hc("Vulcan","vulcan","")+hc("Luna","Luna","")+hc("Garuda","garuda","")+hc("Betty","Betty","")+'</div>'+
     '<p class="vx-lab">Wave 2</p><div class="hcs">'+hc("DTV","dtv","")+hc("DGN","dgn","")+hc("RFW","rfw","")+hc("Holmes Young","HolmesYoung","")+hc("Gloria","Gloria","")+hc("Yorhm Tum","Yorhmtum","")+'</div>',6));
