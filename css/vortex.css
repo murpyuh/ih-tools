@@ -30,8 +30,28 @@
 .vx-artimg{width:28px;height:28px;object-fit:contain}
 .vx-nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .vx-note{margin:12px 0 0;color:var(--muted);font-size:14px}
-.vx-heroes{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));align-items:start}
-.vx-hd{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.vx-cols{display:flex;gap:14px;align-items:flex-start}
+.vx-col{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:14px}
+.vx-hrow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:26px}
+.vx-hrow .vx-h{margin:0 0 10px}
+.vx-card{padding:0}
+.vx-hd{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;list-style:none;border-radius:16px}
+.vx-hd::-webkit-details-marker{display:none}
+.vx-hd:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+.vx-t{min-width:0;flex:1}
+.vx-st{font:700 12px var(--body);padding:3px 9px;border-radius:999px;white-space:nowrap;flex:none}
+.vx-st.l0{background:color-mix(in srgb,var(--lv0) 20%,var(--surface));color:var(--ink)}
+.vx-st.l1{background:color-mix(in srgb,var(--lv1) 18%,var(--surface));color:var(--lv1)}
+.vx-st.l2{background:color-mix(in srgb,var(--lv2) 20%,var(--surface));color:var(--lv2)}
+.vx-chev{flex:none;width:9px;height:9px;margin:0 4px 3px 2px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .15s}
+details[open]>.vx-hd .vx-chev{transform:rotate(-135deg);margin-bottom:-3px}
+.vx-card>.vi-list{padding:0 14px 14px}
+.vx-intro{margin:12px 0 18px}
+.vx-intro h2{font:800 20px var(--display);margin:0 0 8px}
+.vx-intro p{margin:0 0 10px;max-width:78ch}
+.vx-intro p:last-child{margin-bottom:0}
+.vx-link{font:inherit;font-weight:700;background:none;border:0;padding:0;color:var(--accent);text-decoration:underline;cursor:pointer}
+@media (max-width:760px){.vx-cols{flex-direction:column}.vx-col{display:contents}.vx-st{font-size:11px;padding:3px 7px}}
 .vx-hd h3{font:800 18px var(--display);margin:0}
 .vx-hd p{margin:2px 0 0;color:var(--muted);font-size:14px}
 .vi-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}

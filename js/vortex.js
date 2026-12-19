@@ -43,8 +43,7 @@ var OTHERS=[
    it("o-amss","Abyss Mage Starspawn",null,"As high as possible (more CIO)",{opt:true}),
    it("o-gt","Guild Tech Mage","Inner Ring","Outer nodes"),
    it("o-fox","Fox pet","Level 120, all Auras, no runes","Level 180",{ic:"foxpet"}),
-   it("o-sl","Seal Land","All SL20 cleared"),
-   it("o-gems","Gems per stage","About 10k for rerolls and attempts","About 15k (less with a better setup)")]},
+   it("o-sl","Seal Land","All SL20 cleared")]},
  {h:"Treasure Train",items:[
    it("t-hat","Lady Sunshine Hat",null,"Orange in Hero Token. Gives CIO for Mages.",{opt:true}),
    it("t-eye","Alchemist's Eyeglass",null,"Red in Hero Token. Gives CP for Mages.",{opt:true}),
@@ -53,9 +52,12 @@ var OTHERS=[
 ];
 var ALL=[];
 HEROES.forEach(function(h){h.items.forEach(function(x){x.hero=h.id;ALL.push(x)})});
-OTHERS.forEach(function(g){g.items.forEach(function(x){x.hero="others";ALL.push(x)})});
+OTHERS.forEach(function(g,n){g.key="o"+n;g.items.forEach(function(x){x.hero="others";x.g=g.key;ALL.push(x)})});
 var BY={};ALL.forEach(function(x){BY[x.id]=x});
 var V,onChange=function(){};
+/* which cards are expanded: a display preference only, kept apart from your selections */
+var OPEN={};try{OPEN=JSON.parse(localStorage.getItem("ih-vx-open"))||{}}catch(e){OPEN={}}
+function saveOpen(){try{localStorage.setItem("ih-vx-open",JSON.stringify(OPEN))}catch(e){}}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function ok(x,v){return v===0||(v===1&&x.min)||(v===2&&x.best)}
 function sane(d){
@@ -75,12 +77,31 @@ function stat(){
   var met=req.filter(function(x){return lv(x)>=1}),best=withBest.filter(function(x){return lv(x)===2});
   return {req:req,met:met,withBest:withBest,best:best,missing:req.filter(function(x){return lv(x)<1})};
 }
-function heroLevel(h){
-  var req=h.items.filter(function(x){return x.min&&!x.opt});
+function grpLevel(items){
+  var req=items.filter(function(x){return x.min&&!x.opt});
   if(req.some(function(x){return lv(x)<1}))return 0;
-  var wb=h.items.filter(function(x){return x.best});
+  var wb=items.filter(function(x){return x.best});
+  if(!req.length&&!wb.some(function(x){return lv(x)===2}))return 0;
   return wb.every(function(x){return lv(x)===2})?2:1;
 }
+function heroLevel(h){return grpLevel(h.items)}
+function grpPill(items){
+  var req=items.filter(function(x){return x.min&&!x.opt}),met=req.filter(function(x){return lv(x)>=1}).length;
+  if(req.length)return met+" / "+req.length+" minimum";
+  var wb=items.filter(function(x){return x.best});
+  return wb.filter(function(x){return lv(x)===2}).length+" / "+wb.length+" best";
+}
+function cardHtml(key,title,sub,lead,items,order){
+  var L=grpLevel(items);
+  return '<details class="card vx-card" id="vx-'+key+'" data-k="'+key+'" style="order:'+order+'"'+(OPEN[key]?" open":"")+'><summary class="vx-hd">'+lead+
+    '<div class="vx-t"><h3>'+title+'</h3>'+(sub?'<p>'+sub+'</p>':'')+'</div><span class="vx-st l'+L+'">'+grpPill(items)+'</span><span class="vx-chev" aria-hidden="true"></span></summary>'+
+    '<ul class="vi-list">'+items.map(itemHtml).join("")+'</ul></details>';
+}
+function colsHtml(cards){
+  var a=[],b=[];cards.forEach(function(c,n){(n<Math.ceil(cards.length/2)?a:b).push(c)});
+  return '<div class="vx-cols"><div class="vx-col">'+a.join("")+'</div><div class="vx-col">'+b.join("")+'</div></div>';
+}
+function allBtnText(){var ds=document.querySelectorAll("#vx-root details.vx-card"),c=0;ds.forEach(function(d){if(!d.open)c++});return c?"Expand all":"Collapse all"}
 function itemHtml(x){
   var cur=lv(x),opts=[0];if(x.min)opts.push(1);if(x.best)opts.push(2);
   var d="";
@@ -103,7 +124,7 @@ function render(){
   if(s.missing.length){
     h+='<div class="vx-miss"><span>Missing for the minimum</span>'+s.missing.map(function(x){
       var hn=x.hero==="others"?"Others":(HEROES.filter(function(q){return q.id===x.hero})[0].s||HEROES.filter(function(q){return q.id===x.hero})[0].n);
-      return '<button type="button" class="chip" data-go="'+x.hero+'">'+esc(hn)+': '+esc(x.t)+'</button>';
+      return '<button type="button" class="chip" data-go="'+(x.g||x.hero)+'">'+esc(hn)+': '+esc(x.t)+'</button>';
     }).join("")+'</div>';
   }
   h+='<div class="vx-legend" aria-hidden="true"><span class="l0">\u2715 No</span><span class="l1">\u2713 Minimum</span><span class="l2">\u2605 Best</span></div></section>';
@@ -113,17 +134,21 @@ function render(){
       '<span class="vx-art">'+img(x.art,"vx-artimg",32)+'</span></span><span class="vx-nm">'+esc(x.s||x.n)+'</span></button>';
   }).join("")+'</div>';
   h+='<p class="vx-note">Ring colour on each hero: dull means a required item is missing, purple means the minimum is covered, teal means every upgrade is done. '+E5+'.</p>';
-  h+='<h2 class="vx-h">Heroes</h2><div class="vx-heroes">'+HEROES.map(function(x){
-    return '<section class="card vx-card" id="vx-'+x.id+'" aria-labelledby="vxh-'+x.id+'"><header class="vx-hd">'+badge(x,"vx-img sm")+'<div><h3 id="vxh-'+x.id+'">'+esc(x.n)+(x.s?' <span class="hs">('+x.s+')</span>':'')+'</h3><p>'+esc(x.slot)+' \u00b7 '+esc(x.note)+'</p></div></header><ul class="vi-list">'+x.items.map(itemHtml).join("")+'</ul></section>';
-  }).join("")+'</div>';
-  h+='<h2 class="vx-h" id="vx-others">Others</h2><div class="vx-heroes">'+OTHERS.map(function(g){
-    return '<section class="card vx-card"><header class="vx-hd"><div><h3>'+esc(g.h)+'</h3></div></header><ul class="vi-list">'+g.items.map(itemHtml).join("")+'</ul></section>';
-  }).join("")+'</div>';
+  h+='<div class="vx-hrow"><h2 class="vx-h">Heroes</h2><button type="button" class="chip" id="vx-all">Expand all</button></div>';
+  h+=colsHtml(HEROES.map(function(x,n){return cardHtml(x.id,esc(x.n)+(x.s?' <span class="hs">('+x.s+')</span>':''),esc(x.slot)+' \u00b7 '+esc(x.note),badge(x,"vx-img sm"),x.items,n)}));
+  h+='<h2 class="vx-h" id="vx-others">Others</h2>';
+  h+=colsHtml(OTHERS.map(function(g,n){return cardHtml(g.key,esc(g.h),"","",g.items,n)}));
+  h+='<h2 class="vx-h">Unbeatable teams</h2><section class="card" id="vx-unbeatable"><p style="margin:0;color:var(--muted)">Coming soon: the heroes to reroll, and how to use protection signets.</p></section>';
   h+='<p style="margin-top:18px"><button type="button" class="chip ghost" id="vx-reset">Reset all to No</button></p>';
   var keep=document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.i?document.activeElement.dataset.i+"|"+document.activeElement.dataset.v:null;
   root.innerHTML=h;
-  var others=root.querySelectorAll(".vx-heroes")[1];if(others)others.id="vx-others-wrap";
+  var ab=document.getElementById("vx-all");if(ab)ab.textContent=allBtnText();
   if(keep){var p=keep.split("|"),b=root.querySelector('button[data-i="'+p[0]+'"][data-v="'+p[1]+'"]');if(b)b.focus({preventScroll:true})}
+}
+function go(key){
+  var t=document.getElementById("vx-"+key);if(!t)return;
+  if(t.tagName==="DETAILS"&&!t.open)t.open=true;
+  if(t.scrollIntoView)t.scrollIntoView({behavior:"smooth",block:"start"});
 }
 function init(state,cb){
   V=state;onChange=cb||onChange;
@@ -131,9 +156,17 @@ function init(state,cb){
   root.addEventListener("click",function(e){
     var b=e.target.closest&&e.target.closest("button");if(!b)return;
     if(b.dataset.i){var x=BY[b.dataset.i],v=+b.dataset.v;if(!x||!ok(x,v))return;if(v)V.l[x.id]=v;else delete V.l[x.id];onChange();render();return}
-    if(b.dataset.go){var t=document.getElementById(b.dataset.go==="others"?"vx-others":"vx-"+b.dataset.go);if(t&&t.scrollIntoView)t.scrollIntoView({behavior:"smooth",block:"start"});return}
+    if(b.dataset.go){go(b.dataset.go);return}
+    if(b.id==="vx-all"){var open=b.textContent==="Expand all";root.querySelectorAll("details.vx-card").forEach(function(d){d.open=open});b.textContent=allBtnText();return}
     if(b.id==="vx-reset"){V.l={};onChange();render()}
   });
+  root.addEventListener("toggle",function(e){
+    var d=e.target;if(!d.dataset||!d.dataset.k)return;
+    if(d.open)OPEN[d.dataset.k]=true;else delete OPEN[d.dataset.k];
+    saveOpen();var b=document.getElementById("vx-all");if(b)b.textContent=allBtnText();
+  },true);
+  var sec=document.getElementById("view-vortex");
+  if(sec)sec.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".vx-link");if(b)go(b.dataset.go)});
   render();
 }
 window.IHV={sane:sane,init:init,render:render,items:function(){return ALL},state:function(){return V}};
