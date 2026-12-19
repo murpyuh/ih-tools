@@ -1,3 +1,4 @@
 https://murpyuh.github.io/ih-tools/ 💗
 
-hopefully useful for some of you, good luck.
+Some idle heroes tools and a void vortex guide based on the Idle Heroes Discussion discord.
+Hopefully useful ^_^
