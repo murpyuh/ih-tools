@@ -11,7 +11,7 @@ var HEROES=[
  {id:"tbb",n:"Therapist of Blood Betty",s:"TBB",slot:"Slot 2",ic:"tbb",art:"Ruyi",note:"CC and control removal",items:[
    it("tbb-tier","Tier","T5"),
    it("tbb-sub","Sublimation","0041","4043 (active noble lowers backline CI, deep P3 raises CP)"),
-   it("tbb-core","Core","1\u2605 Core"),
+   it("tbb-core","Core","1\u2605 Core",null,{ic:"coreoforiginchest"}),
    it("tbb-art","Artifact","Splendid Ruyi Scepter",null,{ic:"Ruyi"}),
    it("tbb-en","Enables","Control Removal and Unbending Will","22422 (as tested)"),
    it("tbb-imp","Imprints","CI imprint","CI, CD and Precision imprints (as tested)"),
@@ -116,7 +116,7 @@ function infoCard(key,title,sub,body,order){
 function strategyHtml(){
   var A=[],B=[];
   A.push(infoCard("how","How the clear works","The idea behind the checklist",
-    '<p>'+hi("TBB","tbb")+' is the core of the clear. She crowd controls the enemies indefinitely, and she is pretty much tasked with holding the entire enemy wave CC\u2019d until it dies. To keep that going she needs a lot of energy feed, which comes from artifacts, '+hi("Sublimations","90KSub")+', '+hi("Core of Origin","coreoforiginchest")+' and the '+hi("Fox pet","foxpet")+'.</p>'+
+    '<p>'+hi("TBB","tbb")+' is the core of the clear. She crowd controls the enemies indefinitely, and she is pretty much tasked with holding the entire enemy wave CC\u2019d until it dies. To keep that going she needs a lot of energy feed, which comes from '+hi("Sublimations","90KSub")+', '+hi("Core of Origin","coreoforiginchest")+', the '+hi("Fox pet","foxpet")+' and artifacts, namely '+hi("Glittery Demonbells","Demonbell")+' on your other heroes.</p>'+
     '<p>She also needs high <b>CIO</b> and <b>CP</b> (Control Immunity Offset and Control Precision). The higher they are, the more reliably her CC lands, which makes the clear a lot less RNG. That is why so much of the checklist is about energy feed, CIO and CP.</p>'+
     '<p>'+hi("Ignacia","Ignacia")+' and '+hi("AmenRa","AmenRa")+' deal the damage, and Ignacia matters most in the later stages. There the enemies have so much divine power that heroes without a high enough Destiny Transition level deal close to 0 damage. Ignacia bypasses this, so you can clear without any Destiny Transition.</p>'+
     '<p class="vx-lab">Reading the damage graphs</p>'+
