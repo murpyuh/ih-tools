@@ -100,3 +100,6 @@ details[open]>.vx-hd .vx-chev{transform:rotate(-135deg);margin-bottom:-3px}
 .vx-gl div{display:flex;gap:10px;align-items:baseline}
 .vx-gl dt{font-weight:800;min-width:34px;color:var(--accent)}
 .vx-gl dd{margin:0}
+.hi{display:inline-flex;align-items:center;gap:5px;vertical-align:middle;white-space:nowrap}
+.hi-i{width:22px;height:22px;border-radius:6px;object-fit:cover}
+.hi b{font-weight:700}

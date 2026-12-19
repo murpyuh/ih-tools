@@ -107,6 +107,7 @@ function hc(n,ic,note,cls){
   return '<span class="hc'+(cls?" "+cls:"")+'">'+(ic?img(ic,"hc-i",36):'<span class="hc-i ph" aria-hidden="true">'+esc(n.replace(/[^A-Za-z0-9]/g,"").slice(0,2))+'</span>')+
     '<span class="hc-t">'+esc(n)+(note?'<small>'+esc(note)+'</small>':'')+'</span></span>';
 }
+function hi(n,ic){return '<span class="hi">'+img(ic,"hi-i",22)+'<b>'+esc(n)+'</b></span>'}
 function infoCard(key,title,sub,body,order){
   return '<details class="card vx-card vx-inf" id="vx-'+key+'" data-k="'+key+'" style="order:'+order+'"'+(OPEN[key]?" open":"")+'><summary class="vx-hd"><div class="vx-t"><h3>'+title+'</h3>'+(sub?'<p>'+sub+'</p>':'')+
     '</div><span class="vx-chev" aria-hidden="true"></span></summary><div class="vx-body">'+body+'</div></details>';
@@ -116,7 +117,7 @@ function strategyHtml(){
   A.push(infoCard("when","When to do this","Whenever the minimum is covered",
     '<p>You can clear Vortex as soon as the minimum requirements are covered. In the current routes, these are the most convenient moments to build TBB temporarily:</p>'+
     '<ul><li><b>At 1\u20132 Trans:</b> after finishing your T3 Glory Challenge, before you swap to GSSW or SQH.</li>'+
-    '<li><b>At 2\u20133 Trans:</b> after finishing your T5 Glory Challenge, before you carry on with GSSW, SQH or Aspen.</li></ul>',0));
+    '<li><b>At 2\u20133 Trans:</b> after finishing your T5 Glory Challenge, before you carry on with GSSW and SQH.</li></ul>',0));
   A.push(infoCard("protection","Protection signets","Which stages need them",
     '<ul><li><b>Stages 3 to 6:</b> no protection signets.</li>'+
     '<li><b>Stage 2:</b> Trans protection on every planet.</li>'+
@@ -124,17 +125,16 @@ function strategyHtml(){
     '<p class="vx-tip">Planets that are not worth the fight get rerolled instead. See the unbeatable teams below.</p>',1));
   A.push(infoCard("unbeatable","Unbeatable teams","Reroll these planets",
     '<p class="vx-lab">Always reroll</p><div class="hcs bad">'+
-      hc("CSG Aggie","","")+hc("SQH","sqh","")+hc("Geester","MFG","")+hc("Aida","","A single Aida in Dominator is fine")+hc("Phorcys","","In Overseer and Prancer")+hc("Mihm","","")+hc("2\u00d7 Azrael","","")+'</div>'+
+      hc("CSG Aggie","CSGAggie","")+hc("SQH","sqh","")+hc("Geester","MFG","")+hc("Aida","aida","A single Aida in Dominator is fine")+hc("Phorcys","Phorcys","In Overseer and Prancer")+hc("Mihm","Mihm","")+hc("2\u00d7 Azrael","Azrael","")+'</div>'+
     '<p class="vx-lab">Try a couple of times first</p><div class="hcs try">'+
-      hc("Azrael","","Single")+hc("Sherlock","","")+hc("3\u00d7 Carrie","Carrie","")+'</div>'+
+      hc("Azrael","Azrael","Single")+hc("Sherlock","Sherlock","")+hc("3\u00d7 Carrie","Carrie","")+'</div>'+
     '<p class="vx-tip">The second group is high RNG and depends on your setup. Fight it a few times to see how it goes before you reroll.</p>',2));
   A.push(infoCard("fights","During the fights","What to watch for",
-    '<ul><li>Some waves will not fall on the first attempt, especially waves with DTV, two or three Carries, or Holmes Young. Watching the fights is highly recommended.</li>'+
-    '<li><b>Gloria waves:</b> try both Mark Purify and Control Removal. Mark Purify should work better, but both can win.</li>'+
-    '<li><b>Aspen against DTV waves:</b> aim Aspen at DTV, and keep Ignis next to TBB.</li></ul>',3));
+    '<ul><li>Some waves might not be beaten on the first attempt, especially waves with '+hi("DTV","dtv")+', two or three '+hi("Carries","Carrie")+', or '+hi("Holmes Young","HolmesYoung")+'. Watching the fights is highly recommended.</li>'+
+    '<li>'+hi("Gloria","Gloria")+' waves: try both Mark Purify and Control Removal. Mark Purify should work better, but both can win.</li></ul>',3));
   B.push(infoCard("prancer","Overseer and Prancer","Loading problems",
     '<ul><li>These fights can be so long, or have so many effects, that the game cannot load them. If that happens, restart the game.</li>'+
-    '<li>Planets with Phorcys are not beatable here, so reroll them.</li></ul>',4));
+    '<li>Planets with '+hi("Phorcys","Phorcys")+' are not beatable here, so reroll them.</li></ul>',4));
   B.push(infoCard("voidstrider","Voidstrider","The base strategy still works",
     '<p>The base strategy is still valid and it is generally an easy clear. Reroll planets with:</p>'+
     '<div class="hcs bad">'+hc("CN Finn","CNfinn","")+hc("IEA","IEA","Can be fine on a very big account or with good RNG")+hc("KAS Norton Haig","KASnortonhaig","Can be fine on a very big account or with good RNG")+hc("GSSW","gssw","")+hc("Melissa (LBRM)","melissa","Negates CC, can be annoying")+'</div>'+
@@ -142,18 +142,16 @@ function strategyHtml(){
     '<p>You can clear Voidstrider without a D2 hero. Her P2 puts a damage-over-time effect on enemies, based on the enemy\u2019s ATK. Keep her alive long enough for her basic attack to apply it to every enemy.</p>'+
     '<ul><li>She only needs her P2 unlocked. 5\u2605 level 100 is enough.</li>'+
     '<li>E5 unlocks Unbending Will, which lowers RNG, especially against heroes that revive.</li>'+
-    '<li>Hardest waves: several Carries, because they revive and the effect has to be applied again.</li>'+
-    '<li>TBB is still required. Ignacia takes the place of one of your other heroes.</li></ul>'+
+    '<li>Hardest waves: several '+hi("Carries","Carrie")+', because they revive and the effect has to be applied again.</li>'+
+    '<li>'+hi("TBB","tbb")+' is still required. '+hi("Ignacia","Ignacia")+' takes the place of one of your other heroes.</li></ul>'+
     '<p class="vx-tip">Strategy found by Jort and tested with minimal requirements by Ezzedin.</p>',5));
   B.push(infoCard("borderleaper","Borderleaper","Same plan, two waves to aim for",
-    '<p>The strategy is the same as for Voidstrider (Ignacia, or a DT hero). The current DT requirement is untested.</p>'+
+    '<p>The strategy is the same as for Voidstrider ('+hi("Ignacia","Ignacia")+', or a DT hero). The current DT requirement is untested.</p>'+
     '<p>Every planet has the same waves. These are the two to aim for:</p>'+
-    '<p class="vx-lab">Wave 1</p><div class="hcs">'+hc("Carrie","Carrie","")+hc("Carrie","Carrie","")+hc("Vulcan","","")+hc("Luna","Luna","")+hc("Garuda","","")+hc("Betty","Betty","")+'</div>'+
+    '<p class="vx-lab">Wave 1</p><div class="hcs">'+hc("Carrie","Carrie","")+hc("Carrie","Carrie","")+hc("Vulcan","vulcan","")+hc("Luna","Luna","")+hc("Garuda","garuda","")+hc("Betty","Betty","")+'</div>'+
     '<p class="vx-lab">Wave 2</p><div class="hcs">'+hc("DTV","dtv","")+hc("DGN","dgn","")+hc("RFW","rfw","")+hc("Holmes Young","HolmesYoung","")+hc("Gloria","Gloria","")+hc("Yorhm Tum","Yorhmtum","")+'</div>',6));
   B.push(infoCard("replace","Replacements","If you are missing heroes",
-    '<p>Swap AmenRa out first and Oberon second, unless it says otherwise:</p><div class="hcs">'+
-      hc("GSSW","gssw","More CC")+hc("Aspen (LOFA)","lofa","Can burst, helps with CC and especially DTV waves")+hc("Any other E5 hero","","Has Control Removal and Unbending Will, and can hold a Demonbell")+'</div>'+
-    '<p class="vx-tip">For questions about your own setup, visit a help channel in the Discord.</p>',7));
+    '<p>If you are missing some of the heroes, check the <b>#vortex</b> channel in the Idle Heroes Discussion Discord. It lists replacements and answers questions about your own setup.</p>',7));
   B.push(infoCard("gloss","Glossary","Short forms used here",
     '<dl class="vx-gl"><div><dt>CI</dt><dd>Control Immunity</dd></div><div><dt>CIO</dt><dd>Control Immunity Offset</dd></div><div><dt>CC</dt><dd>Crowd Control</dd></div><div><dt>CP</dt><dd>Control Precision</dd></div></dl>',8));
   return '<h2 class="vx-h">Strategy</h2>'+colsHtml2(A,B);
