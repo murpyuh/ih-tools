@@ -115,6 +115,11 @@ function infoCard(key,title,sub,body,order){
 }
 function strategyHtml(){
   var A=[],B=[];
+  A.push(infoCard("how","How the clear works","The idea behind the checklist",
+    '<p>'+hi("TBB","tbb")+' crowd controls the enemies indefinitely. To keep that going she needs a lot of energy feed, which comes from artifacts, sublimations, Core of Origin and the Fox pet. That is why they are on the checklist.</p>'+
+    '<p>'+hi("Ignacia","Ignacia")+' and '+hi("AmenRa","AmenRa")+' deal the damage, and Ignacia matters most in the later stages. There the enemies have so much divine power that heroes without a high enough Destiny Transition level deal close to 0 damage. Ignacia bypasses this, so you can clear without any Destiny Transition.</p>'+
+    '<p class="vx-lab">Reading the damage graphs</p>'+
+    '<p>Ignacia\u2019s damage shows up as the <b>enemies\u2019</b> damage, not as hers (her damage over time scales off their ATK). Her own number will look tiny, so don\u2019t let the graphs mislead you about how strong she is, especially in Voidstrider and Borderleaper.</p>',-1));
   A.push(infoCard("when","When to do this","Whenever the minimum is covered",
     '<p>You can clear Vortex as soon as the minimum requirements are covered. In the current routes, these are the most convenient moments to build TBB temporarily:</p>'+
     '<ul><li><b>At 1\u20132 Trans:</b> after finishing your T3 Glory Challenge, before you swap to GSSW or SQH.</li>'+
@@ -147,7 +152,7 @@ function strategyHtml(){
     '<li>'+hi("TBB","tbb")+' is still required, and Ignacia takes slot 3 of the lineup.</li></ul>'+
     '<p class="vx-tip">Strategy found by Jort and tested with minimal requirements by Ezzedin.</p>',5));
   B.push(infoCard("borderleaper","Borderleaper","Same plan, two waves to aim for",
-    '<p>The strategy is the same as for Voidstrider, with '+hi("Ignacia","Ignacia")+' as your damage dealer. The current DT requirement is untested. The '+ul()+' list applies here as well.</p>'+
+    '<p>The strategy is the same as for Voidstrider, with '+hi("Ignacia","Ignacia")+' as your damage dealer, so you do not need any Destiny Transition. The '+ul()+' list applies here as well.</p>'+
     '<p>Every planet has the same waves. These are the two to aim for:</p>'+
     '<p class="vx-lab">Wave 1</p><div class="hcs">'+hc("Carrie","Carrie","")+hc("Carrie","Carrie","")+hc("Vulcan","vulcan","")+hc("Luna","Luna","")+hc("Garuda","garuda","")+hc("Betty","Betty","")+'</div>'+
     '<p class="vx-lab">Wave 2</p><div class="hcs">'+hc("DTV","dtv","")+hc("DGN","dgn","")+hc("RFW","rfw","")+hc("Holmes Young","HolmesYoung","")+hc("Gloria","Gloria","")+hc("Yorhm Tum","Yorhmtum","")+'</div>',6));
