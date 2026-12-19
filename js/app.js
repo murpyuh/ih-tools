@@ -408,7 +408,6 @@ function saneQ(x){
   if(x&&typeof x==="object"){
     if(Array.isArray(x.pay)&&x.pay.length===19&&x.pay.every(function(v){return typeof v==="number"&&isFinite(v)&&v>=0&&v<=1e6}))q.pay=x.pay.slice();
     if(Array.isArray(x.cells)&&x.cells.length===9){var seen={};q.cells=x.cells.map(function(v){v=+v;if(v>=1&&v<=9&&v===Math.floor(v)&&!seen[v]){seen[v]=1;return v}return 0})}
-    if(typeof x.free==="boolean")q.free=x.free;
   }
   return q;
 }
@@ -486,7 +485,6 @@ function initScratch(){
   var pg="";
   for(var s=6;s<=24;s++)pg+='<label for="pay-'+s+'">Sum '+s+'<input id="pay-'+s+'" type="number" min="0" step="1" inputmode="numeric" data-s="'+s+'" value="'+Q.pay[s-6]+'"></label>';
   $("sc-pay").innerHTML=pg;
-  $("sc-free").checked=Q.free;
   $("sc-board").addEventListener("click",function(e){
     var t=e.target.closest("button");if(!t)return;
     if(t.dataset.c!==undefined){var ci=+t.dataset.c;sel=sel===ci?null:ci}
@@ -498,7 +496,6 @@ function initScratch(){
     Q.cells[sel]=+t.dataset.d;sel=null;save();renderScratch();
   });
   $("sc-reset").addEventListener("click",function(){Q.cells=QDEF.cells.slice();sel=null;selLine=null;save();renderScratch()});
-  $("sc-free").addEventListener("change",function(e){Q.free=e.target.checked;save();renderScratch()});
   $("sc-pay").addEventListener("change",function(e){
     var t=e.target,s=+t.dataset.s,v=Math.floor(+t.value);
     if(!(s>=6&&s<=24))return;
