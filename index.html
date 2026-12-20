@@ -55,7 +55,7 @@
     <a class="tile" href="#sublimation">
       <div class="dots" aria-hidden="true"><i style="background:var(--void)"></i><i style="background:var(--origin)"></i><i style="background:var(--trans)"></i><i style="background:var(--gold)"></i></div>
       <h2>Sublimation planner</h2>
-      <p>Add the heroes you want to build, set their Active, P1, P2 and P3 tiers, and see the essence the whole list needs.</p>
+      <p>Add your essence and chests, order the heroes you want to build, and get a suggested split of what to spend where.</p>
       <span class="go">Open the planner &rarr;</span>
     </a>
     <a class="tile" href="#vortex">
@@ -186,9 +186,10 @@
 <section id="view-sub" class="wrap" aria-labelledby="sb-h" hidden>
   <h1 id="sb-h" style="font-size:clamp(26px,5vw,36px);font-weight:800">Sublimation planner</h1>
   <section class="intro" aria-labelledby="sb-i">
-    <h2 id="sb-i">Start with your essence</h2>
-    <p>Enter the essence you have first, in the "Essence you have" boxes (the K shown in game), and then add your heroes. That way the planner can show right away what is missing and how many Origin picks or glory chests would cover it. <button type="button" class="vx-link" data-scroll="sb-have">Jump to Essence you have</button></p>
+    <h2 id="sb-i">Start with what you have</h2>
+    <p>Enter your essence and your chests first (the K shown in game, and how many of each chest), then add your heroes. <button type="button" class="vx-link" data-scroll="sb-have">Jump to Essence you have</button></p>
     <p>For each hero, set the tiers you want on Active, P1, P2 and P3 (0 to 4). One tier is 45k essence on a passive. The shortcut chips use the Discord guide's builds.</p>
+    <p><b>The order of your list is the priority.</b> Drag a hero by the <span class="dgi" aria-hidden="true">&#8942;&#8942;</span> handle to move it up or down (or focus the handle and use the arrow keys). The planner funds the top hero first, then the next, and works out which chests to spend on which passive so your highest priorities are finished first. Heroes lower down only get what is left.</p>
   </section>
   <div class="sb-grid">
     <div>
@@ -208,12 +209,19 @@
       <ul class="sb-list" id="sb-list" aria-label="Heroes to sublimate"></ul>
       <p id="sb-empty" style="color:var(--muted);margin:16px 4px" hidden>No heroes yet. Add one above.</p>
     </div>
+    <section class="card sb-plan" id="sb-plan" aria-labelledby="sbp-h" aria-live="polite">
+      <h2 id="sbp-h">Suggested plan</h2>
+      <div id="sb-plan-body"></div>
+    </section>
     <aside class="card sb-side" aria-live="polite" aria-label="Totals">
       <h2>What the list needs</h2>
       <dl class="stats" id="sb-need"></dl>
       <h3 style="font-size:16px;margin-top:16px">Essence you have</h3>
       <p style="margin:4px 0 0;color:var(--muted);font-size:13px">Type the K shown in game (199 for 199K). Fill in your own essence pool.</p>
       <div class="hv" id="sb-have"></div>
+      <h3 style="font-size:16px;margin-top:16px">Chests you have</h3>
+      <p style="margin:4px 0 0;color:var(--muted);font-size:13px">How many of each. The planner assumes each chest can go on any passive, and decides where they help most.</p>
+      <div class="hv" id="sb-chests"></div>
       <h3 style="font-size:16px;margin-top:16px">What is missing</h3>
       <dl class="stats" id="sb-gap"></dl>
       <p id="sb-picks" style="margin:12px 0 0;font-weight:700"></p>

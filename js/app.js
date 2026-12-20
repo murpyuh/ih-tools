@@ -199,8 +199,8 @@ var HEROES=[
  {id:"css",i:"css",n:"Cosmic Speedster Sylvie",s:"CSS",c:[]}
 ];
 var HBY={};HEROES.forEach(function(h){HBY[h.id]=h});
-var PDEF={list:[],have:[0,0,0,0]};
-var sbFocus=null,custN=0;
+var PDEF={list:[],have:[0,0,0,0],chests:{o:0,g:0,xk:60,xn:0}};
+var sbFocus=null,custN=0,dragFocus=null;
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function saneP(x){
   var p=clone(PDEF);
@@ -215,6 +215,10 @@ function saneP(x){
         var nm=typeof h.name==="string"?h.name.slice(0,40).trim():"";
         return nm?{k:"custom",name:nm,t:t}:null;
       }).filter(Boolean);
+    }
+    if(x.chests&&typeof x.chests==="object"){
+      var cn=function(v,mx){v=Math.floor(+v);return isFinite(v)&&v>=0?Math.min(v,mx):0};
+      p.chests={o:cn(x.chests.o,999),g:cn(x.chests.g,999),xk:Math.max(1,cn(x.chests.xk,9999))||60,xn:cn(x.chests.xn,999)};
     }
     if(Array.isArray(x.have)&&x.have.length===4&&x.have.every(function(v){return typeof v==="number"&&isFinite(v)&&v>=0&&v<=99999}))p.have=x.have.slice();
   }
@@ -297,6 +301,90 @@ function buildPick(){
     pickFocus=null;
   }
 }
+
+/* ---------- distribution planner ---------- */
+function chestTypes(){
+  var c=P.chests,a=[{id:"o",name:"Origin pick",size:90,n:c.o},{id:"g",name:"Glory chest",size:30,n:c.g}];
+  if(c.xn>0&&c.xk>0)a.push({id:"x",name:c.xk+"K chest",size:c.xk,n:c.xn});
+  return a.filter(function(x){return x.n>0});
+}
+/* Funds heroes in list order. Chests can go on any passive. Returns, per passive, how many of each chest type to
+   put there, picked so the top heroes are completed first (then the next, and so on), spending as few chests as possible. */
+function planSub(){
+  var H=P.list.length,cts=chestTypes(),nC=cts.length,j,h,c;
+  var T=[[],[],[],[]],need=[0,0,0,0],pool=P.have.slice();
+  for(j=0;j<4;j++)for(h=0;h<H;h++){T[j][h]=P.list[h].t[j];need[j]+=T[j][h]}
+  function fund(j,S){
+    var N=Math.min(Math.floor(S/TIERK+1e-9),need[j]),cum=0,v=[];
+    for(var q=0;q<H;q++){v.push(Math.min(T[j][q],Math.max(0,N-cum)));cum+=T[j][q]}
+    return v;
+  }
+  var maxSize=0,minSizeAll=1e9;cts.forEach(function(x){maxSize=Math.max(maxSize,x.size);minSizeAll=Math.min(minSizeAll,x.size)});
+  function assigns(j,rem){
+    var deficit=Math.max(0,need[j]*TIERK-pool[j]),out=[],cur=[];
+    if(!nC||deficit===0)return [{a:cts.map(function(){return 0}),K:0}];
+    (function rec(i,K){
+      if(i===nC){
+        var mn=1e9;for(var q=0;q<nC;q++)if(cur[q]>0)mn=Math.min(mn,cts[q].size);
+        if(K===0||K-mn<deficit)out.push({a:cur.slice(),K:K});
+        return;
+      }
+      for(var n=0;n<=rem[i];n++){
+        var K2=K+n*cts[i].size;
+        if(K2>deficit+maxSize-1)break;
+        cur[i]=n;rec(i+1,K2);
+      }
+      cur[i]=0;
+    })(0,0);
+    return out;
+  }
+  var ops=0,memo={},LIMIT=250000;
+  function better(A,B){
+    for(var q=0;q<H;q++)if(A.v[q]!==B.v[q])return A.v[q]>B.v[q];
+    return A.used<B.used;
+  }
+  function best(j,rem){
+    if(j===4)return {v:new Array(H).fill(0),used:0,asg:[]};
+    var key=j+":"+rem.join(","),m=memo[key];if(m)return m;
+    var bestR=null,list=assigns(j,rem);
+    for(var li=0;li<list.length;li++){
+      if(++ops>LIMIT)throw new Error("limit");
+      var as=list[li],r2=rem.map(function(r,q){return r-as.a[q]}),sub=best(j+1,r2),f=fund(j,pool[j]+as.K),v=[];
+      for(var q=0;q<H;q++)v.push(f[q]+sub.v[q]);
+      var cand={v:v,used:as.K+sub.used,asg:[as.a].concat(sub.asg)};
+      if(!bestR||better(cand,bestR))bestR=cand;
+    }
+    memo[key]=bestR;return bestR;
+  }
+  function greedy(){
+    var rem=cts.map(function(x){return x.n}),avail=pool.slice(),asg=[0,1,2,3].map(function(){return cts.map(function(){return 0})});
+    for(h=0;h<H;h++)for(j=0;j<4;j++)for(var t=0;t<T[j][h];t++){
+      while(avail[j]<TIERK){
+        var def=TIERK-avail[j],pick=-1;
+        for(c=0;c<nC;c++)if(rem[c]>0){
+          if(cts[c].size>=def){if(pick<0||cts[pick].size<def||cts[c].size<cts[pick].size)pick=c}
+          else if(pick<0||(cts[pick].size<def&&cts[c].size>cts[pick].size))pick=c;
+        }
+        if(pick<0)break;
+        rem[pick]--;asg[j][pick]++;avail[j]+=cts[pick].size;
+      }
+      if(avail[j]>=TIERK)avail[j]-=TIERK;
+    }
+    return asg;
+  }
+  var asg;
+  try{asg=best(0,cts.map(function(x){return x.n})).asg}catch(e){asg=greedy()}
+  var S=[],N=[],F=[],K=[],left=[],shortT=[],shortK=[],used=cts.map(function(){return 0});
+  for(j=0;j<4;j++){
+    var kk=0;for(c=0;c<nC;c++){kk+=asg[j][c]*cts[c].size;used[c]+=asg[j][c]}
+    K.push(kk);S.push(pool[j]+kk);
+    N.push(Math.min(Math.floor(S[j]/TIERK+1e-9),need[j]));
+    F.push(fund(j,S[j]));
+    left.push(S[j]-N[j]*TIERK);
+    shortT.push(need[j]-N[j]);shortK.push(Math.max(0,need[j]*TIERK-S[j]));
+  }
+  return {H:H,cts:cts,asg:asg,S:S,N:N,F:F,K:K,left:left,need:need,shortT:shortT,shortK:shortK,used:used,T:T};
+}
 function addHero(id){
   if(!HBY[id]||P.list.some(function(x){return x.k===id}))return false;
   P.list.push({k:id,name:"",t:[0,0,0,0]});return true;
@@ -306,7 +394,7 @@ function renderSub(){
   var li="";
   P.list.forEach(function(h,i){
     var nm=hname(h),tt=h.t.reduce(function(a,b){return a+b},0);
-    li+='<li class="hrow"><div class="hname">'+icon(h.k==="custom"?{s:h.name.slice(0,3).toUpperCase()}:HBY[h.k])+'<b>'+esc(nm)+'</b>'+(hshort(h)?'<span class="hs">('+hshort(h)+')</span>':'')+'<span class="hcode" aria-label="Tiers '+codeOf(h.t)+'">'+codeOf(h.t)+'</span><button type="button" class="hx" data-rm="'+i+'" aria-label="Remove '+esc(nm)+'">\u00d7</button></div><div class="steps">';
+    li+='<li class="hrow" data-row="'+i+'"><div class="hname"><button type="button" class="drag" data-drag="'+i+'" aria-label="Priority '+(i+1)+' of '+P.list.length+', '+esc(nm)+'. Drag to move, or press the up and down arrow keys." title="Drag to change priority"><span aria-hidden="true">\u22ee\u22ee</span></button><span class="rank" aria-hidden="true">'+(i+1)+'</span>'+icon(h.k==="custom"?{s:h.name.slice(0,3).toUpperCase()}:HBY[h.k])+'<b>'+esc(nm)+'</b>'+(hshort(h)?'<span class="hs">('+hshort(h)+')</span>':'')+'<span class="hcode" aria-label="Tiers '+codeOf(h.t)+'">'+codeOf(h.t)+'</span><button type="button" class="hx" data-rm="'+i+'" aria-label="Remove '+esc(nm)+'">\u00d7</button></div><div class="steps">';
     for(var j=0;j<4;j++){
       li+='<div class="st"><span class="sl">'+PASS[j]+'</span><div class="sc"><button type="button" data-i="'+i+'" data-j="'+j+'" data-d="-1" aria-label="Fewer '+PASS[j]+' tiers for '+esc(nm)+'"'+(h.t[j]<=0?" disabled":"")+'>\u2212</button><output>'+h.t[j]+'</output><button type="button" data-i="'+i+'" data-j="'+j+'" data-d="1" aria-label="More '+PASS[j]+' tiers for '+esc(nm)+'"'+(h.t[j]>=4?" disabled":"")+'>+</button></div></div>';
     }
@@ -316,26 +404,82 @@ function renderSub(){
   });
   $("sb-list").innerHTML=li;
   $("sb-empty").hidden=P.list.length>0;
+  if(dragFocus!==null){var dh=document.querySelector('#sb-list .drag[data-drag="'+dragFocus+'"]');if(dh)dh.focus();dragFocus=null}
   if(sbFocus){var f=document.querySelector('#sb-list button[data-i="'+sbFocus.i+'"][data-j="'+sbFocus.j+'"][data-d="'+sbFocus.d+'"]');
     if(f&&!f.disabled)f.focus();else{var o=document.querySelector('#sb-list button[data-i="'+sbFocus.i+'"][data-j="'+sbFocus.j+'"]:not(:disabled)');if(o)o.focus()}
     sbFocus=null}
-  var req=subTotals(),total=req.reduce(function(a,b){return a+b},0),need="",gap="",short=0,picks=0,chests=0;
+  var req=subTotals(),total=req.reduce(function(a,b){return a+b},0),need="",gap="",short=0,picks=0,chests=0,pl=planSub();
   for(var j=0;j<4;j++){need+='<div><dt>'+PASS[j]+'</dt><dd>'+req[j]+' tiers<small>'+kf(req[j]*TIERK)+'</small></dd></div>'}
   need+='<div><dt><b>Total</b></dt><dd>'+total+' tiers<small>'+kf(total*TIERK)+'</small></dd></div>';
   $("sb-need").innerHTML=need;
   for(var q=0;q<4;q++){
-    var g=req[q]*TIERK-P.have[q];
-    if(g>0){short+=g;picks+=Math.ceil(g/90);chests+=Math.ceil(g/30);gap+='<div><dt>'+PASS[q]+'</dt><dd class="gapbad">short '+td(g)+' tiers<small>'+kf(g)+'</small></dd></div>'}
+    var g=pl.shortK[q]>0?pl.shortK[q]:-(pl.S[q]-req[q]*TIERK);
+    if(pl.shortK[q]>0){short+=g;picks+=Math.ceil(g/90);chests+=Math.ceil(g/30);gap+='<div><dt>'+PASS[q]+'</dt><dd class="gapbad">short '+td(g)+' tiers<small>'+kf(g)+'</small></dd></div>'}
     else gap+='<div><dt>'+PASS[q]+'</dt><dd class="gapok">'+(-g<5?"covered":"spare "+td(-g)+" tiers")+'<small>'+(-g<5?(g<0?kf(-g)+" spare":""):kf(-g))+'</small></dd></div>';
   }
   $("sb-gap").innerHTML=gap;
-  $("sb-picks").innerHTML=short>0?("To cover it: "+picks+" Origin pick"+(picks===1?"":"s")+" (90k each), or "+chests+" glory chest"+(chests===1?"":"s")+" (30k each). At half price the picks cost "+picks*5+" event currency."):"Your essence covers the whole list.";
+  var hasCh=pl.cts.length>0;
+  $("sb-picks").innerHTML=short>0?("To cover it"+(hasCh?" after your chests":"")+": "+picks+" Origin pick"+(picks===1?"":"s")+" (90k each), or "+chests+" glory chest"+(chests===1?"":"s")+" (30k each). At half price the picks cost "+picks*5+" event currency."):(P.list.length?"Your essence"+(hasCh?" and chests cover":" covers")+" the whole list.":"Add heroes to see what is missing.");
+  renderPlan(pl,short,picks,chests);
   var txt=P.list.map(function(h){return (hshort(h)||hname(h))+" "+codeOf(h.t)}).join("\n");
   txt+="\n\nNeeds "+total+" tiers ("+kf(total*TIERK)+"): Active "+req[0]+", P1 "+req[1]+", P2 "+req[2]+", P3 "+req[3];
-  txt+=short>0?"\nShort "+td(short)+" tiers ("+kf(short)+")":"\nCovered by current essence";
+  txt+=short>0?"\nShort "+td(short)+" tiers ("+kf(short)+")":"\nCovered by current essence"+(hasCh?" and chests":"");
+  txt+=planText(pl);
   $("sb-text").textContent=txt;
   $("sbd-a").textContent="Needs "+total+" tiers";
   $("sbd-b").textContent=short>0?"Short "+td(short)+" tiers":"Covered";
+}
+
+function chestLine(pl,j){
+  var parts=[];
+  pl.cts.forEach(function(c,ci){if(pl.asg[j][ci]>0)parts.push(pl.asg[j][ci]+"\u00d7 "+c.name)});
+  return parts.join(" + ");
+}
+function planText(pl){
+  if(!pl.H)return "";
+  var t="\n\nSuggested plan (top of the list is funded first)";
+  var any=false;
+  for(var j=0;j<4;j++){var l=chestLine(pl,j);if(l){any=true;t+="\n"+PASS[j]+": "+l+" (+"+kf(pl.K[j])+")"}}
+  if(!any&&pl.cts.length)t+="\nNo chests needed";
+  P.list.forEach(function(h,i){
+    var parts=[],done=true;
+    for(var j=0;j<4;j++)if(pl.T[j][i]>0){parts.push(PASS[j]+" "+pl.F[j][i]+"/"+pl.T[j][i]);if(pl.F[j][i]<pl.T[j][i])done=false}
+    t+="\n"+(i+1)+". "+(hshort(h)||hname(h))+" "+codeOf(h.t)+": "+(parts.length?(done?"fully funded":parts.join(", ")):"no tiers set");
+  });
+  return t;
+}
+function renderPlan(pl,short,picks,chests){
+  var el=$("sb-plan-body");if(!el)return;
+  if(!pl.H){el.innerHTML='<p class="pl-empty">Add heroes and put them in priority order. This card then shows which chests to use on which passive, and how far your essence stretches down the list.</p>';return}
+  var h='',j;
+  var done=0;
+  P.list.forEach(function(x,i){var ok=true,any=false;for(var q=0;q<4;q++)if(pl.T[q][i]>0){any=true;if(pl.F[q][i]<pl.T[q][i])ok=false}if(any&&ok)done++});
+  var withTiers=P.list.filter(function(x){return x.t.some(function(v){return v>0})}).length;
+  h+='<p class="pl-sum">'+(withTiers===0?"Set some tiers on your heroes to get a plan.":done===withTiers?"<b>Everything is covered.</b> All "+withTiers+" hero"+(withTiers===1?"":"es")+" can be completed.":"<b>"+done+" of "+withTiers+"</b> hero"+(withTiers===1?"":"es")+" can be completed from the top of the list.")+'</p>';
+  var cl='';
+  for(j=0;j<4;j++){var l=chestLine(pl,j);if(l)cl+='<li><span class="pl-k">'+PASS[j]+'</span><span>'+esc(l)+'</span><small>+'+kf(pl.K[j])+'</small></li>'}
+  h+='<h3 class="pl-h">Where to use your chests</h3>';
+  if(!pl.cts.length)h+='<p class="pl-note">You have not entered any chests. Add them under "Chests you have" and the planner will place them for you.</p>';
+  else if(!cl)h+='<p class="pl-note">None of your chests are needed for this list yet, keep them.</p>';
+  else h+='<ul class="pl-chests">'+cl+'</ul>';
+  if(pl.cts.length){
+    var keep=[];pl.cts.forEach(function(c,ci){var left=c.n-pl.used[ci];if(left>0&&cl)keep.push(left+"\u00d7 "+c.name)});
+    if(keep.length)h+='<p class="pl-note">Left over: '+esc(keep.join(", "))+'.</p>';
+  }
+  h+='<h3 class="pl-h">Hero by hero</h3><ol class="pl-heroes">';
+  P.list.forEach(function(x,i){
+    var chips='',ok=true,any=false;
+    for(j=0;j<4;j++)if(pl.T[j][i]>0){
+      any=true;var f=pl.F[j][i],t=pl.T[j][i],cls=f>=t?"full":f>0?"part":"none";if(f<t)ok=false;
+      chips+='<span class="pl-c '+cls+'">'+PASS[j]+' '+f+'/'+t+'</span>';
+    }
+    h+='<li><span class="rank">'+(i+1)+'</span><div><b>'+esc(hshort(x)||hname(x))+'</b> <span class="hcode">'+codeOf(x.t)+'</span><div class="pl-cs">'+(any?(ok?'<span class="pl-c full">\u2713 fully funded</span>':chips):'<span class="pl-note">no tiers set</span>')+'</div></div></li>';
+  });
+  h+='</ol>';
+  var lo=pl.left.reduce(function(a,b){return a+b},0);
+  if(short>0)h+='<p class="pl-short"><b>Still short:</b> '+[0,1,2,3].filter(function(q){return pl.shortT[q]>0}).map(function(q){return PASS[q]+" "+pl.shortT[q]+" tier"+(pl.shortT[q]===1?"":"s")}).join(", ")+'. That is '+picks+' more Origin pick'+(picks===1?"":"s")+' or '+chests+' glory chest'+(chests===1?"":"s")+'.</p>';
+  else if(lo>=5)h+='<p class="pl-note">Spare essence after the plan: '+[0,1,2,3].filter(function(q){return pl.left[q]>=5}).map(function(q){return PASS[q]+" "+kf(pl.left[q])}).join(", ")+'.</p>';
+  el.innerHTML=h;
 }
 function initSub(){
   var hv="";
@@ -393,7 +537,69 @@ function initSub(){
     try{navigator.clipboard.writeText(txt).then(function(){out.textContent="Copied"},function(){out.textContent="Copy blocked, select the text above"})}
     catch(e){out.textContent="Copy blocked, select the text above"}
   });
-  window.__sub={P:function(){return P},totals:subTotals,render:renderSub};
+  var ch='<label for="ch-o"><span class="chl"><img src="Icons/90KSub.webp" alt="" width="22" height="22">Origin pick (90K)</span><input id="ch-o" type="number" min="0" step="1" inputmode="numeric" data-ch="o" value="'+P.chests.o+'"></label>'+
+    '<label for="ch-g"><span class="chl">Glory chest (30K)</span><input id="ch-g" type="number" min="0" step="1" inputmode="numeric" data-ch="g" value="'+P.chests.g+'"></label>'+
+    '<label for="ch-xk"><span class="chl">Other chest size (K)</span><input id="ch-xk" type="number" min="1" step="1" inputmode="numeric" data-ch="xk" value="'+P.chests.xk+'"></label>'+
+    '<label for="ch-xn"><span class="chl">How many of those</span><input id="ch-xn" type="number" min="0" step="1" inputmode="numeric" data-ch="xn" value="'+P.chests.xn+'"></label>';
+  $("sb-chests").innerHTML=ch;
+  $("sb-chests").addEventListener("input",function(e){
+    var t=e.target,k=t.dataset.ch;if(!k)return;
+    var v=Math.floor(+t.value);v=isFinite(v)&&v>=0?v:0;
+    P.chests[k]=k==="xk"?Math.max(1,Math.min(v,9999)):Math.min(v,999);
+    save();renderSub();
+  });
+  function moveHero(from,to){
+    if(to<0||to>=P.list.length||from===to)return;
+    var x=P.list.splice(from,1)[0];P.list.splice(to,0,x);
+    save();dragFocus=to;renderSub();
+  }
+  var drag=null;
+  function dragUpdate(){
+    if(!drag)return;
+    var d=drag,r=d.rects[d.from],dy=d.cy+window.scrollY-d.y0;
+    d.row.style.transform="translateY("+dy+"px)";
+    var center=r.top+r.h/2+dy,to=0,i;
+    for(i=0;i<d.rects.length;i++){if(i!==d.from&&d.rects[i].top+d.rects[i].h/2<center)to++}
+    d.to=to;
+    d.rows.forEach(function(el,i){
+      if(i===d.from)return;
+      var sh=0;
+      if(d.from<to&&i>d.from&&i<=to)sh=-(r.h+d.gap);else if(d.from>to&&i<d.from&&i>=to)sh=r.h+d.gap;
+      el.style.transform=sh?"translateY("+sh+"px)":"";
+    });
+  }
+  function dragEnd(e,cancel){
+    if(!drag||e.pointerId!==drag.id)return;
+    clearInterval(drag.timer);var d=drag;drag=null;
+    d.rows.forEach(function(el){el.style.transform="";el.classList.remove("dragging")});
+    $("sb-list").classList.remove("sorting");
+    if(!cancel&&d.to!==d.from)moveHero(d.from,d.to);
+  }
+  $("sb-list").addEventListener("pointerdown",function(e){
+    var hd=e.target.closest(".drag");if(!hd||(e.pointerType==="mouse"&&e.button!==0))return;
+    var row=hd.closest(".hrow"),rows=[].slice.call($("sb-list").children),from=rows.indexOf(row);
+    if(from<0||rows.length<2)return;
+    e.preventDefault();
+    try{hd.setPointerCapture(e.pointerId)}catch(x){}
+    var sy=window.scrollY,rects=rows.map(function(r){var b=r.getBoundingClientRect();return {top:b.top+sy,h:b.height}});
+    drag={from:from,to:from,row:row,rows:rows,rects:rects,gap:Math.max(0,rects[1].top-(rects[0].top+rects[0].h)),y0:e.clientY+sy,cy:e.clientY,id:e.pointerId,timer:null};
+    row.classList.add("dragging");$("sb-list").classList.add("sorting");
+    drag.timer=setInterval(function(){
+      if(!drag)return;
+      if(drag.cy<70)window.scrollBy(0,-14);else if(drag.cy>window.innerHeight-70)window.scrollBy(0,14);
+      dragUpdate();
+    },16);
+  });
+  $("sb-list").addEventListener("pointermove",function(e){if(drag&&e.pointerId===drag.id){drag.cy=e.clientY;dragUpdate()}});
+  $("sb-list").addEventListener("pointerup",function(e){dragEnd(e,false)});
+  $("sb-list").addEventListener("pointercancel",function(e){dragEnd(e,true)});
+  $("sb-list").addEventListener("keydown",function(e){
+    var hd=e.target.closest&&e.target.closest(".drag");if(!hd)return;
+    var i=+hd.dataset.drag;
+    if(e.key==="ArrowUp"){e.preventDefault();moveHero(i,i-1)}
+    else if(e.key==="ArrowDown"){e.preventDefault();moveHero(i,i+1)}
+  });
+  window.__sub={P:function(){return P},totals:subTotals,render:renderSub,plan:planSub,move:moveHero};
   renderSub();
 }
 /* ---------- Scratchcard solver ---------- */
@@ -501,6 +707,18 @@ function initScratch(){
     if(!(s>=6&&s<=24))return;
     Q.pay[s-6]=isFinite(v)&&v>=0?Math.min(v,1e6):Q.pay[s-6];t.value=Q.pay[s-6];
     resetMemo();save();renderScratch();
+  });
+  document.addEventListener("keydown",function(e){
+    if($("view-scratch").hidden||e.ctrlKey||e.metaKey||e.altKey)return;
+    var t=e.target,tag=t&&t.tagName;
+    if(tag==="INPUT"||tag==="TEXTAREA"||tag==="SELECT"||(t&&t.isContentEditable))return;
+    var d=null;
+    if(/^[1-9]$/.test(e.key))d=e.key;
+    else if(e.key==="0"||e.key==="Backspace"||e.key==="Delete")d="0";
+    else if(e.key==="Escape"&&sel!==null){sel=null;renderScratch();return}
+    if(d===null)return;
+    var b=document.querySelector('#sc-pad button[data-d="'+d+'"]');
+    if(b&&!b.disabled){e.preventDefault();b.click()}
   });
   window.__scratch={analyze:analyze,best:best,lineDist:lineDist,cells:function(a){Q.cells=a;renderScratch()},Q:function(){return Q},reset:resetMemo};
   renderScratch();
