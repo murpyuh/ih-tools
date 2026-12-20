@@ -499,7 +499,7 @@ function renderPlan(pl,short,picks,chests){
 }
 function initSub(){
   var hv="";
-  for(var j=0;j<4;j++)hv+='<label for="have-'+j+'">'+PASS[j]+' (K)<input id="have-'+j+'" type="number" min="0" step="1" inputmode="numeric" data-h="'+j+'" value="'+P.have[j]+'"></label>';
+  for(var j=0;j<4;j++)hv+='<label for="have-'+j+'">'+PASS[j]+' (K)<input id="have-'+j+'" type="number" min="0" step="1" inputmode="numeric" data-h="'+j+'" placeholder="0" value="'+(P.have[j]||"")+'"></label>';
   $("sb-have").innerHTML=hv;
   $("sb-have").addEventListener("input",function(e){
     var t=e.target,j=+t.dataset.h,v=+t.value;if(!(j>=0))return;
@@ -554,8 +554,8 @@ function initSub(){
     try{navigator.clipboard.writeText(txt).then(function(){out.textContent="Copied"},function(){out.textContent="Copy blocked, select the text above"})}
     catch(e){out.textContent="Copy blocked, select the text above"}
   });
-  var ch='<label for="ch-o"><span class="chl"><img src="Icons/90KSub.webp" alt="" width="22" height="22">Origin pick (90K)</span><input id="ch-o" type="number" min="0" step="1" inputmode="numeric" data-ch="o" value="'+P.chests.o+'"></label>'+
-    '<label for="ch-g"><span class="chl">Glory chest (30K)</span><input id="ch-g" type="number" min="0" step="1" inputmode="numeric" data-ch="g" value="'+P.chests.g+'"></label>';
+  var ch='<label for="ch-o"><span class="chl"><img src="Icons/90KSub.webp" alt="" width="22" height="22">Origin pick (90K)</span><input id="ch-o" type="number" min="0" step="1" inputmode="numeric" data-ch="o" placeholder="0" value="'+(P.chests.o||"")+'"></label>'+
+    '<label for="ch-g"><span class="chl">Glory chest (30K)</span><input id="ch-g" type="number" min="0" step="1" inputmode="numeric" data-ch="g" placeholder="0" value="'+(P.chests.g||"")+'"></label>';
   $("sb-chests").innerHTML=ch;
   function buildChx(focusLast){
     var h="";
