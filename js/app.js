@@ -199,7 +199,7 @@ var HEROES=[
  {id:"css",i:"css",n:"Cosmic Speedster Sylvie",s:"CSS",c:[]}
 ];
 var HBY={};HEROES.forEach(function(h){HBY[h.id]=h});
-var PDEF={list:[],have:[0,0,0,0],chests:{o:0,g:0,xk:60,xn:0}};
+var PDEF={list:[],have:[0,0,0,0],chests:{o:0,g:0,x:[]}};
 var sbFocus=null,custN=0,dragFocus=null;
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function saneP(x){
@@ -209,16 +209,20 @@ function saneP(x){
       var seen={};
       p.list=x.list.slice(0,40).map(function(h){
         if(!h||typeof h!=="object")return null;
-        var t=Array.isArray(h.t)&&h.t.length===4?h.t.map(function(v){v=+v;return v>=0&&v<=4&&v===Math.floor(v)?v:0}):[0,0,0,0];
+        var t4=function(a){return Array.isArray(a)&&a.length===4?a.map(function(v){v=+v;return v>=0&&v<=4&&v===Math.floor(v)?v:0}):[0,0,0,0]};
+        var t=t4(h.t),cur=t4(h.c);
         var k=typeof h.k==="string"?h.k:"custom";
-        if(HBY[k]){if(seen[k])return null;seen[k]=1;return {k:k,name:"",t:t}}
+        if(HBY[k]){if(seen[k])return null;seen[k]=1;return {k:k,name:"",t:t,c:cur}}
         var nm=typeof h.name==="string"?h.name.slice(0,40).trim():"";
-        return nm?{k:"custom",name:nm,t:t}:null;
+        return nm?{k:"custom",name:nm,t:t,c:cur}:null;
       }).filter(Boolean);
     }
     if(x.chests&&typeof x.chests==="object"){
       var cn=function(v,mx){v=Math.floor(+v);return isFinite(v)&&v>=0?Math.min(v,mx):0};
-      p.chests={o:cn(x.chests.o,999),g:cn(x.chests.g,999),xk:Math.max(1,cn(x.chests.xk,9999))||60,xn:cn(x.chests.xn,999)};
+      var xs=[];
+      if(Array.isArray(x.chests.x))x.chests.x.slice(0,8).forEach(function(r){if(r&&typeof r==="object")xs.push({k:cn(r.k,9999),n:cn(r.n,999)})});
+      else if(cn(x.chests.xn,999)>0&&cn(x.chests.xk,9999)>0)xs.push({k:cn(x.chests.xk,9999),n:cn(x.chests.xn,999)});
+      p.chests={o:cn(x.chests.o,999),g:cn(x.chests.g,999),x:xs};
     }
     if(Array.isArray(x.have)&&x.have.length===4&&x.have.every(function(v){return typeof v==="number"&&isFinite(v)&&v>=0&&v<=99999}))p.have=x.have.slice();
   }
@@ -229,9 +233,11 @@ function hshort(h){return h.k==="custom"?"":HBY[h.k].s}
 function codeOf(t){return t.join("")}
 function td(k){return String(Math.round(k/TIERK*10)/10)}
 function kf(k){return fmt(Math.round(k))+"k"}
+function needOf(h,j){return Math.max(0,h.t[j]-(h.c?h.c[j]:0))}
+function codeLabel(h){return h.c&&h.c.some(function(v){return v>0})?codeOf(h.c)+" \u2192 "+codeOf(h.t):codeOf(h.t)}
 function subTotals(){
   var req=[0,0,0,0];
-  P.list.forEach(function(h){h.t.forEach(function(v,j){req[j]+=v})});
+  P.list.forEach(function(h){for(var j=0;j<4;j++)req[j]+=needOf(h,j)});
   return req;
 }
 var pickFocus=null,pkIdx=-1,pkOpen=true;
@@ -304,16 +310,19 @@ function buildPick(){
 
 /* ---------- distribution planner ---------- */
 function chestTypes(){
-  var c=P.chests,a=[{id:"o",name:"Origin pick",size:90,n:c.o},{id:"g",name:"Glory chest",size:30,n:c.g}];
-  if(c.xn>0&&c.xk>0)a.push({id:"x",name:c.xk+"K chest",size:c.xk,n:c.xn});
-  return a.filter(function(x){return x.n>0});
+  var c=P.chests,by={};
+  function add(size,n){if(size>0&&n>0)by[size]=(by[size]||0)+n}
+  add(90,c.o);add(30,c.g);c.x.forEach(function(r){add(r.k,r.n)});
+  return Object.keys(by).map(Number).sort(function(p,q){return q-p}).map(function(z){
+    return {id:"s"+z,name:z===90?"Origin pick":z===30?"Glory chest":z+"K chest",size:z,n:by[z]};
+  });
 }
 /* Funds heroes in list order. Chests can go on any passive. Returns, per passive, how many of each chest type to
    put there, picked so the top heroes are completed first (then the next, and so on), spending as few chests as possible. */
 function planSub(){
   var H=P.list.length,cts=chestTypes(),nC=cts.length,j,h,c;
   var T=[[],[],[],[]],need=[0,0,0,0],pool=P.have.slice();
-  for(j=0;j<4;j++)for(h=0;h<H;h++){T[j][h]=P.list[h].t[j];need[j]+=T[j][h]}
+  for(j=0;j<4;j++)for(h=0;h<H;h++){T[j][h]=needOf(P.list[h],j);need[j]+=T[j][h]}
   function fund(j,S){
     var N=Math.min(Math.floor(S/TIERK+1e-9),need[j]),cum=0,v=[];
     for(var q=0;q<H;q++){v.push(Math.min(T[j][q],Math.max(0,N-cum)));cum+=T[j][q]}
@@ -387,26 +396,33 @@ function planSub(){
 }
 function addHero(id){
   if(!HBY[id]||P.list.some(function(x){return x.k===id}))return false;
-  P.list.push({k:id,name:"",t:[0,0,0,0]});return true;
+  P.list.push({k:id,name:"",t:[0,0,0,0],c:[0,0,0,0]});return true;
 }
 function renderSub(){
   buildPick();
   var li="";
   P.list.forEach(function(h,i){
-    var nm=hname(h),tt=h.t.reduce(function(a,b){return a+b},0);
-    li+='<li class="hrow" data-row="'+i+'"><div class="hname"><button type="button" class="drag" data-drag="'+i+'" aria-label="Priority '+(i+1)+' of '+P.list.length+', '+esc(nm)+'. Drag to move, or press the up and down arrow keys." title="Drag to change priority"><span aria-hidden="true">\u22ee\u22ee</span></button><span class="rank" aria-hidden="true">'+(i+1)+'</span>'+icon(h.k==="custom"?{s:h.name.slice(0,3).toUpperCase()}:HBY[h.k])+'<b>'+esc(nm)+'</b>'+(hshort(h)?'<span class="hs">('+hshort(h)+')</span>':'')+'<span class="hcode" aria-label="Tiers '+codeOf(h.t)+'">'+codeOf(h.t)+'</span><button type="button" class="hx" data-rm="'+i+'" aria-label="Remove '+esc(nm)+'">\u00d7</button></div><div class="steps">';
-    for(var j=0;j<4;j++){
-      li+='<div class="st"><span class="sl">'+PASS[j]+'</span><div class="sc"><button type="button" data-i="'+i+'" data-j="'+j+'" data-d="-1" aria-label="Fewer '+PASS[j]+' tiers for '+esc(nm)+'"'+(h.t[j]<=0?" disabled":"")+'>\u2212</button><output>'+h.t[j]+'</output><button type="button" data-i="'+i+'" data-j="'+j+'" data-d="1" aria-label="More '+PASS[j]+' tiers for '+esc(nm)+'"'+(h.t[j]>=4?" disabled":"")+'>+</button></div></div>';
-    }
-    li+='</div><div class="pre">';
+    if(!h.c)h.c=[0,0,0,0];
+    var nm=hname(h),tt=h.t.reduce(function(a,b,j){return a+needOf(h,j)},0);
+    li+='<li class="hrow" data-row="'+i+'"><div class="hname"><button type="button" class="drag" data-drag="'+i+'" aria-label="Priority '+(i+1)+' of '+P.list.length+', '+esc(nm)+'. Drag to move, or press the up and down arrow keys." title="Drag to change priority"><span aria-hidden="true">\u22ee\u22ee</span></button><span class="rank" aria-hidden="true">'+(i+1)+'</span>'+icon(h.k==="custom"?{s:h.name.slice(0,3).toUpperCase()}:HBY[h.k])+'<b>'+esc(nm)+'</b>'+(hshort(h)?'<span class="hs">('+hshort(h)+')</span>':'')+'<span class="hcode" aria-label="Tiers '+codeLabel(h)+'">'+codeLabel(h)+'</span><button type="button" class="hx" data-rm="'+i+'" aria-label="Remove '+esc(nm)+'">\u00d7</button></div>';
+    var grids=["c","t"];
+    grids.forEach(function(f){
+      li+='<div class="sgrp"><span class="sgcap">'+(f==="c"?"Now":"Goal")+'</span><div class="steps'+(f==="c"?" now":"")+'">';
+      for(var j=0;j<4;j++){
+        var v=h[f][j],what=f==="c"?"current":"goal";
+        li+='<div class="st"><span class="sl">'+PASS[j]+'</span><div class="sc"><button type="button" data-i="'+i+'" data-j="'+j+'" data-f="'+f+'" data-d="-1" aria-label="Lower '+what+' '+PASS[j]+' tier for '+esc(nm)+'"'+(v<=0?" disabled":"")+'>\u2212</button><output>'+v+'</output><button type="button" data-i="'+i+'" data-j="'+j+'" data-f="'+f+'" data-d="1" aria-label="Raise '+what+' '+PASS[j]+' tier for '+esc(nm)+'"'+(v>=4?" disabled":"")+'>+</button></div></div>';
+      }
+      li+='</div></div>';
+    });
+    li+='<div class="pre">';
     if(h.k!=="custom")HBY[h.k].c.forEach(function(cd,ci){li+='<button type="button" class="chip" data-set="'+i+'" data-ci="'+ci+'">'+cd[0]+" "+codeOf(cd[1])+"</button>"});
-    li+='<button type="button" class="chip" data-set="'+i+'" data-ci="max">Max 4444</button><button type="button" class="chip ghost" data-set="'+i+'" data-ci="zero">Clear</button><span class="tot">'+tt+" tiers \u00b7 "+kf(tt*TIERK)+"</span></div></li>";
+    li+='<button type="button" class="chip" data-set="'+i+'" data-ci="max">Max 4444</button><button type="button" class="chip ghost" data-set="'+i+'" data-ci="zero">Clear</button><span class="tot">'+tt+" tier"+(tt===1?"":"s")+" to add \u00b7 "+kf(tt*TIERK)+"</span></div></li>";
   });
   $("sb-list").innerHTML=li;
   $("sb-empty").hidden=P.list.length>0;
   if(dragFocus!==null){var dh=document.querySelector('#sb-list .drag[data-drag="'+dragFocus+'"]');if(dh)dh.focus();dragFocus=null}
-  if(sbFocus){var f=document.querySelector('#sb-list button[data-i="'+sbFocus.i+'"][data-j="'+sbFocus.j+'"][data-d="'+sbFocus.d+'"]');
-    if(f&&!f.disabled)f.focus();else{var o=document.querySelector('#sb-list button[data-i="'+sbFocus.i+'"][data-j="'+sbFocus.j+'"]:not(:disabled)');if(o)o.focus()}
+  if(sbFocus){var f=document.querySelector('#sb-list button[data-i="'+sbFocus.i+'"][data-j="'+sbFocus.j+'"][data-f="'+sbFocus.f+'"][data-d="'+sbFocus.d+'"]');
+    if(f&&!f.disabled)f.focus();else{var o=document.querySelector('#sb-list button[data-i="'+sbFocus.i+'"][data-j="'+sbFocus.j+'"][data-f="'+sbFocus.f+'"]:not(:disabled)');if(o)o.focus()}
     sbFocus=null}
   var req=subTotals(),total=req.reduce(function(a,b){return a+b},0),need="",gap="",short=0,picks=0,chests=0,pl=planSub();
   for(var j=0;j<4;j++){need+='<div><dt>'+PASS[j]+'</dt><dd>'+req[j]+' tiers<small>'+kf(req[j]*TIERK)+'</small></dd></div>'}
@@ -421,7 +437,7 @@ function renderSub(){
   var hasCh=pl.cts.length>0;
   $("sb-picks").innerHTML=short>0?("To cover it"+(hasCh?" after your chests":"")+": "+picks+" Origin pick"+(picks===1?"":"s")+" (90k each), or "+chests+" glory chest"+(chests===1?"":"s")+" (30k each). At half price the picks cost "+picks*5+" event currency."):(P.list.length?"Your essence"+(hasCh?" and chests cover":" covers")+" the whole list.":"Add heroes to see what is missing.");
   renderPlan(pl,short,picks,chests);
-  var txt=P.list.map(function(h){return (hshort(h)||hname(h))+" "+codeOf(h.t)}).join("\n");
+  var txt=P.list.map(function(h){return (hshort(h)||hname(h))+" "+codeLabel(h)}).join("\n");
   txt+="\n\nNeeds "+total+" tiers ("+kf(total*TIERK)+"): Active "+req[0]+", P1 "+req[1]+", P2 "+req[2]+", P3 "+req[3];
   txt+=short>0?"\nShort "+td(short)+" tiers ("+kf(short)+")":"\nCovered by current essence"+(hasCh?" and chests":"");
   txt+=planText(pl);
@@ -444,7 +460,7 @@ function planText(pl){
   P.list.forEach(function(h,i){
     var parts=[],done=true;
     for(var j=0;j<4;j++)if(pl.T[j][i]>0){parts.push(PASS[j]+" "+pl.F[j][i]+"/"+pl.T[j][i]);if(pl.F[j][i]<pl.T[j][i])done=false}
-    t+="\n"+(i+1)+". "+(hshort(h)||hname(h))+" "+codeOf(h.t)+": "+(parts.length?(done?"fully funded":parts.join(", ")):"no tiers set");
+    t+="\n"+(i+1)+". "+(hshort(h)||hname(h))+" "+codeLabel(h)+": "+(parts.length?(done?"fully funded":parts.join(", ")):"no tiers set");
   });
   return t;
 }
@@ -454,8 +470,8 @@ function renderPlan(pl,short,picks,chests){
   var h='',j;
   var done=0;
   P.list.forEach(function(x,i){var ok=true,any=false;for(var q=0;q<4;q++)if(pl.T[q][i]>0){any=true;if(pl.F[q][i]<pl.T[q][i])ok=false}if(any&&ok)done++});
-  var withTiers=P.list.filter(function(x){return x.t.some(function(v){return v>0})}).length;
-  h+='<p class="pl-sum">'+(withTiers===0?"Set some tiers on your heroes to get a plan.":done===withTiers?"<b>Everything is covered.</b> All "+withTiers+" hero"+(withTiers===1?"":"es")+" can be completed.":"<b>"+done+" of "+withTiers+"</b> hero"+(withTiers===1?"":"es")+" can be completed from the top of the list.")+'</p>';
+  var withTiers=P.list.filter(function(x){return [0,1,2,3].some(function(q){return needOf(x,q)>0})}).length;
+  h+='<p class="pl-sum">'+(withTiers===0?"Set a goal above the current tiers on your heroes to get a plan.":done===withTiers?"<b>Everything is covered.</b> All "+withTiers+" hero"+(withTiers===1?"":"es")+" can be completed.":"<b>"+done+" of "+withTiers+"</b> hero"+(withTiers===1?"":"es")+" can be completed from the top of the list.")+'</p>';
   var cl='';
   for(j=0;j<4;j++){var l=chestLine(pl,j);if(l)cl+='<li><span class="pl-k">'+PASS[j]+'</span><span>'+esc(l)+'</span><small>+'+kf(pl.K[j])+'</small></li>'}
   h+='<h3 class="pl-h">Where to use your chests</h3>';
@@ -473,7 +489,7 @@ function renderPlan(pl,short,picks,chests){
       any=true;var f=pl.F[j][i],t=pl.T[j][i],cls=f>=t?"full":f>0?"part":"none";if(f<t)ok=false;
       chips+='<span class="pl-c '+cls+'">'+PASS[j]+' '+f+'/'+t+'</span>';
     }
-    h+='<li><span class="rank">'+(i+1)+'</span><div><b>'+esc(hshort(x)||hname(x))+'</b> <span class="hcode">'+codeOf(x.t)+'</span><div class="pl-cs">'+(any?(ok?'<span class="pl-c full">\u2713 fully funded</span>':chips):'<span class="pl-note">no tiers set</span>')+'</div></div></li>';
+    h+='<li><span class="rank">'+(i+1)+'</span><div><b>'+esc(hshort(x)||hname(x))+'</b> <span class="hcode">'+codeLabel(x)+'</span><div class="pl-cs">'+(any?(ok?'<span class="pl-c full">\u2713 fully funded</span>':chips):'<span class="pl-note">'+(x.t.some(function(v){return v>0})?"already at goal":"no tiers set")+'</span>')+'</div></div></li>';
   });
   h+='</ol>';
   var lo=pl.left.reduce(function(a,b){return a+b},0);
@@ -515,7 +531,7 @@ function initSub(){
   });
   function addCustom(){
     var nm=$("sb-custom").value.trim().slice(0,40);if(!nm)return;
-    P.list.push({k:"custom",name:nm,t:[0,0,0,0]});$("sb-custom").value="";save();renderSub();
+    P.list.push({k:"custom",name:nm,t:[0,0,0,0],c:[0,0,0,0]});$("sb-custom").value="";save();renderSub();
   }
   $("sb-add-c").addEventListener("click",addCustom);
   $("sb-custom").addEventListener("keydown",function(e){if(e.key==="Enter")addCustom()});
@@ -524,11 +540,12 @@ function initSub(){
     if(b.dataset.rm!==undefined){P.list.splice(+b.dataset.rm,1);save();renderSub();return}
     if(b.dataset.d!==undefined){
       var i=+b.dataset.i,j=+b.dataset.j,d=+b.dataset.d,h=P.list[i];if(!h)return;
-      h.t[j]=Math.max(0,Math.min(4,h.t[j]+d));sbFocus={i:i,j:j,d:d};save();renderSub();return;
+      var f=b.dataset.f==="c"?"c":"t";if(!h.c)h.c=[0,0,0,0];
+      h[f][j]=Math.max(0,Math.min(4,h[f][j]+d));sbFocus={i:i,j:j,d:d,f:f};save();renderSub();return;
     }
     if(b.dataset.set!==undefined){
       var hi=+b.dataset.set,hh=P.list[hi],ci=b.dataset.ci;if(!hh)return;
-      if(ci==="max")hh.t=[4,4,4,4];else if(ci==="zero")hh.t=[0,0,0,0];else hh.t=HBY[hh.k].c[+ci][1].slice();
+      if(ci==="max")hh.t=[4,4,4,4];else if(ci==="zero"){hh.t=[0,0,0,0];hh.c=[0,0,0,0]}else hh.t=HBY[hh.k].c[+ci][1].slice();
       save();renderSub();
     }
   });
@@ -538,15 +555,38 @@ function initSub(){
     catch(e){out.textContent="Copy blocked, select the text above"}
   });
   var ch='<label for="ch-o"><span class="chl"><img src="Icons/90KSub.webp" alt="" width="22" height="22">Origin pick (90K)</span><input id="ch-o" type="number" min="0" step="1" inputmode="numeric" data-ch="o" value="'+P.chests.o+'"></label>'+
-    '<label for="ch-g"><span class="chl">Glory chest (30K)</span><input id="ch-g" type="number" min="0" step="1" inputmode="numeric" data-ch="g" value="'+P.chests.g+'"></label>'+
-    '<label for="ch-xk"><span class="chl">Other chest size (K)</span><input id="ch-xk" type="number" min="1" step="1" inputmode="numeric" data-ch="xk" value="'+P.chests.xk+'"></label>'+
-    '<label for="ch-xn"><span class="chl">How many of those</span><input id="ch-xn" type="number" min="0" step="1" inputmode="numeric" data-ch="xn" value="'+P.chests.xn+'"></label>';
+    '<label for="ch-g"><span class="chl">Glory chest (30K)</span><input id="ch-g" type="number" min="0" step="1" inputmode="numeric" data-ch="g" value="'+P.chests.g+'"></label>';
   $("sb-chests").innerHTML=ch;
+  function buildChx(focusLast){
+    var h="";
+    P.chests.x.forEach(function(r,i){
+      h+='<div class="chx-row"><label for="cx-k'+i+'"><span class="chl">Size (K)</span><input id="cx-k'+i+'" type="number" min="1" step="1" inputmode="numeric" placeholder="e.g. 60" data-cx="k" data-r="'+i+'" value="'+(r.k||"")+'"></label>'+
+        '<label for="cx-n'+i+'"><span class="chl">How many</span><input id="cx-n'+i+'" type="number" min="0" step="1" inputmode="numeric" placeholder="0" data-cx="n" data-r="'+i+'" value="'+(r.n||"")+'"></label>'+
+        '<button type="button" class="hx" data-crm="'+i+'" aria-label="Remove these chests">\u00d7</button></div>';
+    });
+    $("sb-chx").innerHTML=h;
+    $("sb-chadd").hidden=P.chests.x.length>=8;
+    if(focusLast){var l=$("cx-k"+(P.chests.x.length-1));if(l)l.focus()}
+  }
+  buildChx(false);
   $("sb-chests").addEventListener("input",function(e){
     var t=e.target,k=t.dataset.ch;if(!k)return;
-    var v=Math.floor(+t.value);v=isFinite(v)&&v>=0?v:0;
-    P.chests[k]=k==="xk"?Math.max(1,Math.min(v,9999)):Math.min(v,999);
+    var v=Math.floor(+t.value);P.chests[k]=isFinite(v)&&v>=0?Math.min(v,999):0;
     save();renderSub();
+  });
+  $("sb-chx").addEventListener("input",function(e){
+    var t=e.target,r=P.chests.x[+t.dataset.r];if(!r||!t.dataset.cx)return;
+    var v=Math.floor(+t.value);v=isFinite(v)&&v>=0?v:0;
+    if(t.dataset.cx==="k")r.k=Math.min(v,9999);else r.n=Math.min(v,999);
+    save();renderSub();
+  });
+  $("sb-chx").addEventListener("click",function(e){
+    var b=e.target.closest("button[data-crm]");if(!b)return;
+    P.chests.x.splice(+b.dataset.crm,1);save();buildChx(false);renderSub();
+  });
+  $("sb-chadd").addEventListener("click",function(){
+    if(P.chests.x.length>=8)return;
+    P.chests.x.push({k:0,n:0});save();buildChx(true);renderSub();
   });
   function moveHero(from,to){
     if(to<0||to>=P.list.length||from===to)return;

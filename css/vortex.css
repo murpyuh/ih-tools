@@ -154,3 +154,16 @@ details[open]>.vx-hd .vx-chev{transform:rotate(-135deg);margin-bottom:-3px}
 @media (max-width:899px){.sb-grid>.sb-plan{order:2}}
 @media (min-width:900px){.sb-side{max-height:calc(100vh - 92px);overflow:auto}}
 .hv label .chl{min-height:24px}
+
+/* now / goal rows, other chests */
+.sgrp{margin-top:10px}
+.sgrp .steps{margin-top:2px}
+.sgcap{display:block;font:800 12px var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 2px 2px}
+.steps.now{opacity:.85}
+.ch-link{margin:10px 0 0;font-size:13px;color:var(--muted)}
+.ch-link a{color:var(--accent);font-weight:700;text-decoration:underline;text-underline-offset:2px}
+.chx-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px 12px;align-items:end;margin-top:8px}
+.chx-row label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--muted)}
+.chx-row input{font:600 16px var(--body);padding:7px 9px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);width:100%}
+.chx-row .hx{margin-bottom:4px}
+.ch-add{margin-top:10px}
