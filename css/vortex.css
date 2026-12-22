@@ -167,3 +167,16 @@ details[open]>.vx-hd .vx-chev{transform:rotate(-135deg);margin-bottom:-3px}
 .chx-row input{font:600 16px var(--body);padding:7px 9px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);width:100%}
 .chx-row .hx{margin-bottom:4px}
 .ch-add{margin-top:10px}
+
+.hcs.good .hc{border-color:var(--lv2);background:color-mix(in srgb,var(--lv2) 8%,var(--surface))}
+.ub{margin-top:26px;padding:20px;scroll-margin-top:80px}
+.ub>.vx-h{margin:0 0 6px}
+.ub-in{margin:0 0 16px;max-width:78ch}
+.ub-row{display:grid;grid-template-columns:200px minmax(0,1fr);gap:8px 24px;padding:18px 0;border-top:1px solid var(--line)}
+.ub-row:last-child{padding-bottom:0}
+.ub-l h3{font:800 17px var(--display);margin:0}
+.ub-l p{margin:4px 0 0;color:var(--muted);font-size:14px}
+.ub-r p{margin:0 0 10px}
+.ub-r>.vx-lab:first-child{margin-top:2px!important}
+.ub-r>:last-child{margin-bottom:0}
+@media (max-width:760px){.ub{padding:16px;scroll-margin-top:146px}.ub-row{grid-template-columns:minmax(0,1fr)}}

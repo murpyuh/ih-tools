@@ -118,7 +118,7 @@ function strategyHtml(){
   A.push(infoCard("how","How the clear works","The idea behind the checklist",
     '<p>'+hi("TBB","tbb")+' is the core of the clear. She crowd controls the enemies indefinitely, and she is pretty much tasked with holding the entire enemy wave CC\u2019d until it dies. To keep that going she needs a lot of energy feed, which comes from '+hi("Sublimations","90KSub")+', '+hi("Core of Origin","coreoforiginchest")+', the '+hi("Fox pet","foxpet")+' and artifacts, namely '+hi("Glittery Demonbells","Demonbell")+' on your other heroes.</p>'+
     '<p>She also needs high <b>CIO</b> and <b>CP</b> (Control Immunity Offset and Control Precision). The higher they are, the more reliably her CC lands, which makes the clear a lot less RNG. That is why so much of the checklist is about energy feed, CIO and CP.</p>'+
-    '<p>'+hi("Ignacia","Ignacia")+' and '+hi("AmenRa","AmenRa")+' deal the damage, and Ignacia matters most in the later stages. There the enemies have so much divine power that heroes without a high enough Destiny Transition level deal close to 0 damage. Ignacia bypasses this, so you can clear without any Destiny Transition.</p>'+
+    '<p>'+hi("Ignacia","Ignacia")+' and '+hi("AmenRa","AmenRa")+' deal the damage, and <b>Ignacia</b> matters most in the later stages. There the enemies have so much divine power that heroes without a high enough Destiny Transition level deal close to 0 damage. <b>Ignacia</b> bypasses this, so you can clear without any Destiny Transition.</p>'+
     '<p class="vx-lab">Reading the damage graphs</p>'+
     '<p>'+hi("Ignacia","Ignacia")+'\u2019s damage shows up as the <b>enemies\u2019</b> damage, not as hers (her damage over time scales off their ATK). Her own number will look tiny, so don\u2019t let the graphs mislead you about how strong she is, especially in Voidstrider and Borderleaper.</p>',-1));
   A.push(infoCard("when","When to do this","Whenever the minimum is covered",
@@ -129,39 +129,45 @@ function strategyHtml(){
     '<ul><li><b>Stages 3 to 6:</b> no protection signets.</li>'+
     '<li><b>Stage 2:</b> Trans protection on every planet.</li>'+
     '<li><b>Stage 1:</b> Trans protection on every planet. Spend any leftover signets on Fortress, Dark, Forest and Abyss protection.</li></ul>'+
-    '<p class="vx-tip">Planets that are not worth the fight get rerolled instead. See the unbeatable teams below.</p>',1));
-  A.push(infoCard("unbeatable","Unbeatable teams","Reroll these planets",
-    '<p>This list applies to <b>every</b> planet, Overseer, Prancer, Voidstrider and Borderleaper alike. The stage sections only add their own extra cases on top of it, so always check both.</p><p class="vx-lab">Always reroll</p><div class="hcs bad">'+
-      hc("CSGaggie","CSGAggie","Chaosbound Spirit Gaggie")+hc("SQH","sqh","")+hc("Geester","MFG","")+hc("Aida","aida","A single Aida in Dominator is fine")+hc("Phorcys","Phorcys","In Overseer and Prancer")+hc("Mihm","Mihm","")+hc("2\u00d7 Azrael","Azrael","")+'</div>'+
-    '<p class="vx-lab">Try a couple of times first</p><div class="hcs try">'+
-      hc("Azrael","Azrael","Single")+hc("Sherlock","Sherlock","")+hc("3\u00d7 Carrie","Carrie","")+'</div>'+
-    '<p class="vx-tip">The second group is high RNG and depends on your setup. Fight it a few times to see how it goes before you reroll.</p>',2));
-  A.push(infoCard("fights","During the fights","What to watch for",
+    '<p class="vx-tip">Planets that are not worth the fight get rerolled instead. Check '+ul()+' to see which ones.</p>',1));
+  B.push(infoCard("fights","During the fights","What to watch for",
     '<ul><li>Some waves might not be beaten on the first attempt, especially waves with '+hi("DTV","dtv")+', two or three '+hi("Carries","Carrie")+', or '+hi("Holmes Young","HolmesYoung")+'. Watching the fights is highly recommended.</li>'+
-    '<li>'+hi("Gloria","Gloria")+' waves: try both Mark Purify and Control Removal. Mark Purify should work better, but both can win.</li></ul>',3));
-  B.push(infoCard("prancer","Overseer and Prancer","Loading problems",
-    '<ul><li>These fights can be so long, or have so many effects, that the game cannot load them. If that happens, restart the game.</li>'+
-    '<li>Planets with '+hi("Phorcys","Phorcys")+' are not beatable here, so reroll them. Check '+ul()+' for the rest, they all apply here too.</li></ul>',4));
-  B.push(infoCard("voidstrider","Voidstrider","The base strategy still works",
-    '<p>The base strategy is still valid and it is generally an easy clear. On top of the '+ul()+' list (so '+hi("SQH","sqh")+', '+hi("Geester","MFG")+' and the others still need a reroll here), also reroll planets with:</p>'+
-    '<div class="hcs bad">'+hc("CN Finn","CNfinn","")+hc("IEA","IEA","Can be fine on a very big account or with good RNG")+hc("KAS Norton Haig","KASnortonhaig","Can be fine on a very big account or with good RNG")+hc("GSSW","gssw","")+hc("Melissa (LBRM)","melissa","Negates CC, can be annoying")+'</div>'+
-    '<p class="vx-lab">Why Ignacia</p><div class="hcs">'+hc("Ignacia","Ignacia","")+'</div>'+
-    '<p>'+hi("Ignacia","Ignacia")+' is the most accessible damage dealer for this clear, and you do not need a D2 hero. Her P2 puts a damage-over-time effect on enemies, based on the enemy\u2019s ATK. Keep her alive long enough for her basic attack to apply it to every enemy.</p>'+
+    '<li>'+hi("Gloria","Gloria")+' waves: try both Mark Purify and Control Removal. Mark Purify should work better, but both can win.</li>'+
+    '<li>Overseer and Prancer fights can be so long, or have so many effects, that the game cannot load them. If that happens, restart the game.</li></ul>',3));
+  B.push(infoCard("ignacia","Why Ignacia","Your damage dealer for the later stages",
+    '<p>'+hi("Ignacia","Ignacia")+' is the most accessible damage dealer for this clear, and you do not need a D2 hero or any Destiny Transition. Her P2 puts a damage-over-time effect on enemies, based on the enemy\u2019s ATK. Keep her alive long enough for her basic attack to apply it to every enemy.</p>'+
     '<ul><li>She only needs her P2 unlocked, so 5\u2605 level 100 is enough.</li>'+
     '<li>E5 is the best upgrade: it unlocks Unbending Will, which lowers RNG, especially against heroes that revive.</li>'+
     '<li>Hardest waves: several '+hi("Carries","Carrie")+', because they revive and the effect has to be applied again.</li>'+
-    '<li>'+hi("TBB","tbb")+' is still required, and Ignacia takes slot 3 of the lineup.</li></ul>'+
-    '',5));
-  B.push(infoCard("borderleaper","Borderleaper","Same plan, two waves to aim for",
-    '<p>The strategy is the same as for Voidstrider, with '+hi("Ignacia","Ignacia")+' as your damage dealer, so you do not need any Destiny Transition. The '+ul()+' list applies here as well.</p>'+
-    '<p>Every planet has the same waves. These are the two to aim for:</p>'+
-    '<p class="vx-lab">Wave 1</p><div class="hcs">'+hc("Carrie","Carrie","")+hc("Carrie","Carrie","")+hc("Vulcan","vulcan","")+hc("Luna","Luna","")+hc("Garuda","garuda","")+hc("Betty","Betty","")+'</div>'+
-    '<p class="vx-lab">Wave 2</p><div class="hcs">'+hc("DTV","dtv","")+hc("DGN","dgn","")+hc("RFW","rfw","")+hc("Holmes Young","HolmesYoung","")+hc("Gloria","Gloria","")+hc("Yorhm Tum","Yorhmtum","")+'</div>',6));
+    '<li>'+hi("TBB","tbb")+' is still required, and '+hi("Ignacia","Ignacia")+' takes slot 3 of the lineup.</li></ul>',4));
   B.push(infoCard("replace","Replacements","If you are missing heroes",
     '<p>If you are missing some of the heroes, check the <b>#vortex</b> channel in the Idle Heroes Discussion Discord. It lists replacements and answers questions about your own setup.</p>',7));
   B.push(infoCard("gloss","Glossary","Short forms used here",
     '<dl class="vx-gl"><div><dt>CI</dt><dd>Control Immunity</dd></div><div><dt>CIO</dt><dd>Control Immunity Offset</dd></div><div><dt>CC</dt><dd>Crowd Control</dd></div><div><dt>CP</dt><dd>Control Precision</dd></div></dl>',8));
-  return '<h2 class="vx-h">Strategy</h2>'+colsHtml2(A,B);
+  return colsHtml2(A,B);
+}
+function teamRow(title,sub,body){
+  return '<section class="ub-row"><div class="ub-l"><h3>'+title+'</h3><p>'+sub+'</p></div><div class="ub-r">'+body+'</div></section>';
+}
+function teamsHtml(){
+  return '<section class="card ub" id="vx-unbeatable" aria-labelledby="vx-ub-h"><h2 class="vx-h" id="vx-ub-h">Unbeatable teams</h2>'+
+    '<p class="ub-in">Reroll planets that have any of these. The first list applies to <b>every</b> planet, and each stage below adds its own extra cases on top of it, so always check both.</p>'+
+    teamRow("Every planet","Overseer, Prancer, Voidstrider and Borderleaper alike",
+      '<p class="vx-lab">Always reroll</p><div class="hcs bad">'+
+      hc("CSGaggie","CSGAggie","Chaosbound Spirit Gaggie")+hc("SQH","sqh","")+hc("Geester","MFG","")+hc("Aida","aida","A single Aida in Dominator is fine")+hc("Mihm","Mihm","")+hc("2\u00d7 Azrael","Azrael","")+'</div>'+
+      '<p class="vx-lab">Try a couple of times first</p><div class="hcs try">'+
+      hc("Azrael","Azrael","Single")+hc("Sherlock","Sherlock","")+hc("3\u00d7 Carrie","Carrie","")+'</div>'+
+      '<p class="vx-tip">These are high RNG and depend on your setup. Fight them a few times to see how it goes before you reroll.</p>')+
+    teamRow("Overseer and Prancer","One extra hero to avoid",
+      '<p class="vx-lab">Also reroll</p><div class="hcs bad">'+hc("Phorcys","Phorcys","Not beatable here")+'</div>')+
+    teamRow("Voidstrider","The base strategy still works, and it is generally an easy clear",
+      '<p class="vx-lab">Also reroll</p><div class="hcs bad">'+hc("CN Finn","CNfinn","")+hc("GSSW","gssw","")+hc("Melissa (LBRM)","melissa","Negates CC, can be annoying")+hc("IEA","IEA","Can be fine, see below")+hc("KAS Norton Haig","KASnortonhaig","Can be fine, see below")+'</div>'+
+      '<p class="vx-tip">'+hi("IEA","IEA")+' and '+hi("KAS Norton Haig","KASnortonhaig")+' can be fine on a very big account or with good RNG.</p>')+
+    teamRow("Borderleaper","Same strategy as Voidstrider",
+      '<p>Every planet has the same waves here. These are the two to aim for:</p>'+
+      '<p class="vx-lab">Wave 1</p><div class="hcs good">'+hc("Carrie","Carrie","")+hc("Carrie","Carrie","")+hc("Vulcan","vulcan","")+hc("Luna","Luna","")+hc("Garuda","garuda","")+hc("Betty","Betty","")+'</div>'+
+      '<p class="vx-lab">Wave 2</p><div class="hcs good">'+hc("DTV","dtv","")+hc("DGN","dgn","")+hc("RFW","rfw","")+hc("Holmes Young","HolmesYoung","")+hc("Gloria","Gloria","")+hc("Yorhm Tum","Yorhmtum","")+'</div>')+
+    '</section>';
 }
 
 function allBtnText(scope){var ds=document.querySelectorAll("#vx-root details.vx-card"+(scope==="inf"?".vx-inf":":not(.vx-inf)")),c=0;ds.forEach(function(d){if(!d.open)c++});return c?"Expand all":"Collapse all"}
@@ -201,7 +207,7 @@ function render(){
   h+=colsHtml(HEROES.map(function(x,n){return cardHtml(x.id,esc(x.n)+(x.s?' <span class="hs">('+x.s+')</span>':''),esc(x.slot)+' \u00b7 '+esc(x.note),badge(x,"vx-img sm"),x.items,n)}));
   h+='<h2 class="vx-h" id="vx-others">Others</h2>';
   h+=colsHtml(OTHERS.map(function(g,n){return cardHtml(g.key,esc(g.h),"","",g.items,n)}));
-  h+='<div class="vx-hrow" style="margin-top:30px"><h2 class="vx-h" id="vx-strategy">Strategy</h2><button type="button" class="chip" id="vx-all2" data-scope="inf">Expand all</button></div>'+strategyHtml().replace('<h2 class="vx-h">Strategy</h2>','');
+  h+='<div class="vx-hrow" style="margin-top:30px"><h2 class="vx-h" id="vx-strategy">Strategy</h2><button type="button" class="chip" id="vx-all2" data-scope="inf">Expand all</button></div>'+strategyHtml()+teamsHtml();
   h+='<p style="margin-top:18px"><button type="button" class="chip ghost" id="vx-reset">Reset all to No</button></p>';
   var keep=document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.i?document.activeElement.dataset.i+"|"+document.activeElement.dataset.v:null;
   root.innerHTML=h;
