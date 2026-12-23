@@ -115,8 +115,6 @@ details[open]>.vx-hd .vx-chev{transform:rotate(-135deg);margin-bottom:-3px}
 .intro li{margin:0 0 5px}
 .intro-note{color:var(--muted);font-size:14px}
 /* home: made-by line and Discord name */
-.hero p.made{font:700 14px var(--body);letter-spacing:.04em;text-transform:uppercase;color:var(--accent);margin:8px 0 0}
-.hero p.made+p{margin-top:10px}
 .tile .dc{display:inline-flex;align-items:center;gap:6px;vertical-align:middle;color:var(--ink);white-space:nowrap}
 .tile .dc img{width:20px;height:20px;border-radius:6px;display:block;flex:none}
 .tile .dc b{font-weight:700;line-height:1}
