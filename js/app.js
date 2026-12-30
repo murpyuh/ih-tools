@@ -51,6 +51,72 @@ function compute(st){
   return {cleared:cleared,counts:c,half:half,run:run,exOpen:exOpen,ex:ex,exN:exN,spent:spent,saved:half*(FULL-HALF),
     essence:c.origin*ESS,tiers:c.origin*ESS/TIER,left:st.budget-spent};
 }
+/* Better routes: every route that costs no more than this one and gives at least as many of EVERY item.
+   Exact search: for each set of items on each floor only the cheapest way to get it is kept, so nothing is missed.
+   Ties go to the route closest to the current picks. Routes beaten by another result are dropped. */
+var betterMemo={k:"",v:[]};
+function betterRoutes(st){
+  var r=compute(st),n=r.cleared;if(!n)return [];
+  var key=st.picks.join()+"|"+st.sched.join();if(betterMemo.k===key)return betterMemo.v;
+  var cap=r.run[n-1],need=CATKEYS.map(function(q){return r.counts[q]}),found=[];
+  var layer={};layer[""]={c:CATKEYS.map(function(){return 0}),cost:0,same:0,p:[]};
+  for(var f=0;f<N;f++){
+    var next={};
+    for(var a in layer)for(var m=0;m<3;m++){
+      var o=layer[a],pay=o.cost+cost(st,f,m);if(pay>cap)continue;
+      var c=o.c.slice();c[CATKEYS.indexOf(catOf(f,m))]++;
+      var id=c.join(),same=o.same+(st.picks[f]===m?1:0),x=next[id];
+      if(!x||pay<x.cost||(pay===x.cost&&same>x.same))next[id]={c:c,cost:pay,same:same,p:o.p.concat(m)};
+    }
+    layer=next;
+    if(f+1>=n)for(var b in layer){
+      var y=layer[b];
+      if((f+1>n||y.cost<cap)&&y.c.every(function(v,i){return v>=need[i]}))found.push(y);
+    }
+  }
+  var best=found.filter(function(y){return !found.some(function(z){
+    return z!==y&&z.cost<=y.cost&&z.c.every(function(v,i){return v>=y.c[i]});
+  })});
+  best.forEach(function(y){y.gain=y.c.map(function(v,i){return v-need[i]});y.save=cap-y.cost});
+  best.sort(function(y,z){for(var i=0;i<y.gain.length;i++)if(y.gain[i]!==z.gain[i])return z.gain[i]-y.gain[i];return z.save-y.save});
+  betterMemo={k:key,v:best};return best;
+}
+var betterUndo=null,betterAll=false;
+function listNums(a){return a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1]}
+function renderBetter(r){
+  var box=$("better"),list=betterRoutes(S),h="";
+  $("d-better").hidden=!list.length;
+  if(list.length){
+    var stop=r.cleared<N&&r.left>=HALF;
+    h='<h3>'+(stop?"If you stop here, there\u2019s a better route":"There\u2019s a better route")+'</h3><p>You keep the same amount of everything you picked, spend no more, and also get:</p><ul>';
+    list.slice(0,betterAll?list.length:3).forEach(function(y,i){
+      var g=[],ch=[],ad=[];
+      CATKEYS.forEach(function(q,j){if(y.gain[j])g.push('<span>'+cicon(q,1)+'+'+y.gain[j]+' '+CATS[q].n+'</span>')});
+      if(y.save)g.push('<span>'+y.save+' currency saved</span>');
+      y.p.forEach(function(m,f){if(f>=r.cleared)ad.push(f+1);else if(m!==S.picks[f])ch.push(f+1)});
+      var w=[];
+      if(ch.length)w.push("changes floor"+(ch.length>1?"s ":" ")+listNums(ch));
+      if(ad.length)w.push("adds floor"+(ad.length>1?"s ":" ")+listNums(ad));
+      w=w.join(", ");w=w.charAt(0).toUpperCase()+w.slice(1);
+      h+='<li><div class="bt-g">'+g.join("")+'</div><small>'+w+'</small><button type="button" class="chip" data-better="'+i+'">Use this route</button></li>';
+    });
+    h+='</ul>';
+    if(list.length>3&&!betterAll)h+='<button type="button" class="vx-link" data-better="all">Show all '+list.length+' options</button>';
+  }
+  if(betterUndo)h+='<p class="bt-u">Route updated. <button type="button" class="vx-link" data-better="undo">Undo</button></p>';
+  box.classList.toggle("ok",!list.length);
+  box.hidden=!h;if(box._h!==h){box.innerHTML=h;box._h=h}
+}
+function useBetter(v){
+  if(v==="all"){betterAll=true;render();return}
+  if(v==="undo"){S.picks=betterUndo;betterUndo=null}
+  else{
+    var y=betterRoutes(S)[+v];if(!y)return;
+    betterUndo=S.picks.slice();S.picks=S.picks.map(function(_,f){return f<y.p.length?y.p[f]:null});
+  }
+  betterAll=false;save();render();
+  var t=$("better").querySelector("button");if(t)t.focus({preventScroll:true});
+}
 function fmt(n){return n.toLocaleString("en-US")}
 function k(n){return n>=1000?(n/1000)+"k":String(n)}
 function save(){
@@ -131,14 +197,17 @@ function render(){
   $("ex-note").textContent=r.exN>5?"You have more than 5 buys in total. If the limit is 5 in total, lower this.":"The limit is 5 per item. It isn't confirmed whether that is per item or in total.";
   $("d-spent").textContent=r.spent+" / "+S.budget+(over?" (over)":"");
   $("d-origin").innerHTML="Origin "+r.counts.origin+" &middot; "+r.tiers+" tiers";
+  renderBetter(r);
 }
 function pickChange(f,m,checked){
+  betterUndo=null;betterAll=false;
   if(checked){S.picks[f]=m}
   else if(S.picks[f]===m){for(var g=f;g<N;g++)S.picks[g]=null}
   if(compute(S).cleared<6)S.ex={relic:0,gems:0,csg:0};
   save();render();
 }
 function preset(b){
+  betterUndo=null;betterAll=false;
   S.picks=DEF.picks.slice();S.ex={relic:0,gems:0,csg:0};
   if(b==="clear"){save();render();return}
   S.budget=+b;
@@ -157,12 +226,15 @@ function init(){
     var t=e.target;if(t.matches&&t.matches("input[data-f]"))pickChange(+t.dataset.f,+t.dataset.m,t.checked);
   });
   document.querySelectorAll("[data-preset]").forEach(function(b){b.addEventListener("click",function(){preset(b.dataset.preset)})});
+  $("better").addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-better]");if(b)useBetter(b.dataset.better);
+  });
   $("ex").addEventListener("click",function(e){
     var b=e.target.closest&&e.target.closest("button[data-ex]");if(!b||b.disabled)return;
     var key=b.dataset.ex;S.ex[key]=Math.max(0,Math.min(5,S.ex[key]+(+b.dataset.d)));save();render();
   });
   $("sched").addEventListener("change",function(e){
-    var t=e.target;if(t.dataset&&t.dataset.s!==undefined){S.sched[+t.dataset.s]=t.value;save();render()}
+    var t=e.target;if(t.dataset&&t.dataset.s!==undefined){S.sched[+t.dataset.s]=t.value;betterUndo=null;betterAll=false;save();render()}
   });
   $("budget").addEventListener("input",function(e){
     var v=Math.floor(+e.target.value);S.budget=isFinite(v)&&v>=0?Math.min(v,999):0;save();
@@ -170,7 +242,7 @@ function init(){
   });
   window.addEventListener("hashchange",route);
   render();initScratch();initSub();window.IHV.init(VX,save);route();
-  window.__planner={compute:compute,preset:preset,state:function(){return S},pick:pickChange};
+  window.__planner={better:betterRoutes,layout:LAYOUT,compute:compute,preset:preset,state:function(){return S},pick:pickChange};
 }
 /* ---------- Sublimation planner ---------- */
 var TIERK=45,PASS=["Active","P1","P2","P3"];

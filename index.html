@@ -121,6 +121,7 @@
       <div class="big"><b id="s-spent">0</b><span class="left" id="s-left">of 50 left</span></div>
       <div class="bar" id="s-bar"><span style="width:0"></span></div>
       <div class="bud"><label for="budget">Event currency</label><input id="budget" type="number" inputmode="numeric" min="0" max="999" step="1" value="50"></div>
+      <div class="better" id="better" role="status" hidden></div>
       <dl class="stats" id="stats" aria-live="polite">
         <div><dt>Floors cleared</dt><dd id="s-floors">0 / 12</dd></div>
         <div><dt>Saved by half price</dt><dd id="s-saved">0</dd></div>
@@ -130,7 +131,7 @@
       <p style="margin:12px 0 0;color:var(--muted);font-size:13px">One Origin pick is a 90k sublimation chest, which is 90k essence or 2 tiers of 45k. Only the number of picks is counted for the other items, not their amounts.</p>
     </aside>
   </div>
-  <div class="dock" id="dock" aria-hidden="true"><span id="d-spent">0 / 50</span><span id="d-origin">Origin 0 &middot; 0 tiers</span></div>
+  <div class="dock" id="dock" aria-hidden="true"><span id="d-spent">0 / 50</span><span id="d-better" hidden>Better route below</span><span id="d-origin">Origin 0 &middot; 0 tiers</span></div>
 </section>
 
 <section id="view-scratch" class="wrap" aria-labelledby="sc-h" hidden>
