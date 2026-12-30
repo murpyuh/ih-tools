@@ -193,3 +193,4 @@ details[open]>.vx-hd .vx-chev{transform:rotate(-135deg);margin-bottom:-3px}
 .better li small{display:block;margin:2px 0 8px;color:var(--muted)}
 #d-better{color:var(--accent);font-weight:700}
 @media (min-width:900px){#view-sales .summary{max-height:calc(100vh - 92px);overflow:auto}}
+.intro .must{padding:10px 14px;border-radius:12px;border:1px solid var(--accent);background:var(--surface)}

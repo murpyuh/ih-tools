@@ -83,7 +83,8 @@
   <section class="intro" aria-labelledby="sales-i">
     <h2 id="sales-i">Plan your route before you play it</h2>
     <p>This is a simulator that lets you prepare your Mysterious Sales path before doing it in game, because you can't refund your choices. Pick one item on each floor and see what it costs and what you end up with.</p>
-    <p>Discounts different in this event? <button type="button" class="vx-link" data-scroll="sales-sched">Change the half-price floors here</button>.</p>
+    <p>It also checks your route for you. If the same currency can get you everything you picked and more, or the same items for less, it shows you the better route and fills it in with one click.</p>
+    <p class="must"><b>Before you start, check the discounts.</b> The half-price floors change between events, and if they don't match your shop in game, the costs and suggested routes will be wrong. <button type="button" class="vx-link" data-scroll="sales-sched">Check the half-price floors</button></p>
   </section>
 
   <div class="sales-grid">
@@ -96,7 +97,7 @@
           <button type="button" class="chip" data-preset="70">70 currency</button>
           <button type="button" class="chip ghost" data-preset="clear">Clear all</button>
         </div>
-        <p style="margin:10px 0 0;color:var(--muted);font-size:14px">A quick route sets your budget and ticks the golden half-price item on each floor until the currency runs out. Floor 12 has no discount, so it takes Origin. Tick or untick any box afterwards.</p>
+        <p style="margin:10px 0 0;color:var(--muted);font-size:14px">A quick route sets your budget and ticks the golden half-price item on each floor until the currency runs out. If a floor has no discount, it takes Origin when that floor offers it. Tick or untick any box afterwards.</p>
       </div>
 
       <ol class="floors" id="floors" aria-label="Floors 1 to 12"></ol>
@@ -111,7 +112,7 @@
 
       <details class="card set" id="sales-sched">
         <summary>This event's half-price floors</summary>
-        <p style="color:var(--muted);font-size:14px;margin:8px 0 0">The half-price items change between events. Set each floor to match the shop you see in game.</p>
+        <p style="color:var(--muted);font-size:14px;margin:8px 0 0">Compare every floor with your shop in game and change any that are different. Do this for each new event, because all costs and suggested routes depend on it.</p>
         <div class="sched" id="sched"></div>
       </details>
     </div>
